@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { ACHIEVEMENTS } from "@/content/achievements";
 import { useT } from "@/i18n";
+import { mrrp, sfxShimmer } from "@/lib/sfx";
 import { chime } from "@/lib/speech";
 import { useStore, useUser } from "@/lib/store";
 
@@ -17,7 +18,12 @@ export function Toaster() {
   const latestId = toasts[toasts.length - 1]?.id;
   useEffect(() => {
     const latest = toasts[toasts.length - 1];
-    if (latest && (latest.kind === "achievement" || latest.kind === "goal") && user?.settings.sfx) chime("level");
+    if (!latest || !user?.settings.sfx) return;
+    if (latest.kind === "achievement") {
+      sfxShimmer();
+      mrrp(0.35);
+    }
+    else if (latest.kind === "goal") chime("level");
   }, [latestId]);
 
   // Each toast expires on its own timer, so a burst of toasts clears together instead of one by one.

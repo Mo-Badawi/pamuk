@@ -60,7 +60,7 @@ export default function Onboarding() {
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="card p-6 sm:p-8">
             {step === 0 && (
               <div className="text-center">
-                <PamukSays mood="wave" size={120} className="mx-auto mb-5 w-fit text-start">
+                <PamukSays mood="wave" size={120} sound className="mx-auto mb-5 w-fit text-start">
                   {t("onboarding.pamukHi")}
                 </PamukSays>
                 <h1 className="h-display text-3xl">{t("onboarding.welcomeTitle")}</h1>

@@ -4,7 +4,8 @@ import { MotionConfig } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { RTL } from "@/i18n";
 import { cloudEnabled, cloudUser } from "@/lib/cloud";
-import { pullSync, useStore } from "@/lib/store";
+import { setSfxEnabled } from "@/lib/sfx";
+import { pullSync, useStore, useUser } from "@/lib/store";
 import { Toaster } from "./ui/Toaster";
 
 /** True once persisted state has been loaded from storage (client only). */
@@ -45,6 +46,13 @@ function DocumentSync() {
   return null;
 }
 
+/** Keep the sound-effects switch in step with the signed-in learner's setting. */
+function SfxSync() {
+  const on = useUser()?.settings.sfx ?? true;
+  useEffect(() => setSfxEnabled(on), [on]);
+  return null;
+}
+
 /** Cloud accounts: check the session and pull progress saved on other devices. */
 function CloudSync() {
   const hydrated = useHydrated();
@@ -71,6 +79,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <DocumentSync />
+      <SfxSync />
       <CloudSync />
       {children}
       <Toaster />

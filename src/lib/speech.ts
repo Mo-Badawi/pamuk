@@ -1,4 +1,5 @@
 "use client";
+import { sfxCorrect, sfxFanfare, sfxWrong } from "./sfx";
 
 /**
  * Audio services.
@@ -195,25 +196,8 @@ export function useRecorder() {
 
 /* ───────────────────────── Feedback sounds ───────────────────────── */
 
-let ctx: AudioContext | null = null;
 export function chime(kind: "good" | "bad" | "level") {
-  try {
-    ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-    const notes = kind === "good" ? [660, 880] : kind === "bad" ? [300, 220] : [523, 659, 784, 1047];
-    notes.forEach((f, i) => {
-      const o = ctx!.createOscillator();
-      const g = ctx!.createGain();
-      o.type = kind === "bad" ? "triangle" : "sine";
-      o.frequency.value = f;
-      const t0 = ctx!.currentTime + i * 0.09;
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
-      o.connect(g).connect(ctx!.destination);
-      o.start(t0);
-      o.stop(t0 + 0.25);
-    });
-  } catch {
-    /* audio not available */
-  }
+  if (kind === "good") sfxCorrect();
+  else if (kind === "bad") sfxWrong();
+  else sfxFanfare();
 }

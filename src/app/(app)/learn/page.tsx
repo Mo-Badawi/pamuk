@@ -97,7 +97,7 @@ function Node({
         )}
       </motion.div>
       {pamukSide && (
-        <div aria-hidden className={clsx("pointer-events-none absolute top-1/2 hidden -translate-y-1/2 sm:block", pamukSide === "end" ? "start-[calc(50%+5.5rem)]" : "end-[calc(50%+5.5rem)]")} style={{ transform: `translate(${offset}px, -50%)` }}>
+        <div aria-hidden className={clsx("absolute top-1/2 hidden -translate-y-1/2 sm:block", pamukSide === "end" ? "start-[calc(50%+5.5rem)]" : "end-[calc(50%+5.5rem)]")} style={{ transform: `translate(${offset}px, -50%)` }}>
           <Pamuk mood="wave" size={92} />
         </div>
       )}

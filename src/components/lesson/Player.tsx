@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Exercise, L10n, Step } from "@/content/types";
 import { useT } from "@/i18n";
+import { meow, sfxCombo, sfxTap } from "@/lib/sfx";
 import { chime, stopSpeaking } from "@/lib/speech";
 import { useStore, useUser } from "@/lib/store";
 import { ExerciseView, FeedbackPanel } from "../exercises/ExerciseView";
@@ -113,9 +114,17 @@ export function Player({
       }
       return advance();
     }
-    if (user?.settings.sfx) chime(correct ? "good" : "bad");
     // Only first tries build a combo; a mistake resets it.
-    setCombo((c) => (correct && attempt === 0 && item.recycled === 0 ? c + 1 : correct ? c : 0));
+    const next = correct && attempt === 0 && item.recycled === 0 ? combo + 1 : correct ? combo : 0;
+    setCombo(next);
+    if (user?.settings.sfx) {
+      chime(correct ? "good" : "bad");
+      if (!correct) meow("sad", 0.32);
+      else if (next !== combo && (next === 3 || next === 5 || next % 5 === 0)) {
+        sfxCombo(next);
+        meow("happy", 0.4);
+      }
+    }
     setInfo(inf);
     setStatus(correct ? "correct" : "wrong");
   }
@@ -188,7 +197,11 @@ export function Player({
         </div>
       </header>
 
-      <main className="paper mx-2 mt-3 max-w-3xl px-4 pb-8 pt-6 sm:mx-auto sm:mt-6 sm:px-6">
+      <main
+        onPointerDownCapture={(e) => {
+          if (user?.settings.sfx && status === "idle" && (e.target as HTMLElement).closest("[data-opt],[data-pair],[data-ex] button.tile3d")) sfxTap();
+        }}
+        className="paper mx-2 mt-3 max-w-3xl px-4 pb-8 pt-6 sm:mx-auto sm:mt-6 sm:px-6">
         {title && <h1 className="sr-only">{title}</h1>}
         <VoiceNotice compact />
         <AnimatePresence mode="wait">
