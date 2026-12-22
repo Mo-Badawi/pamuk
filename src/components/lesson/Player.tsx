@@ -65,6 +65,7 @@ export function Player({
   const [status, setStatus] = useState<Status>("idle");
   const [info, setInfo] = useState<AnswerInfo | undefined>();
   const [attempt, setAttempt] = useState(0);
+  const [combo, setCombo] = useState(0);
   const firstTry = useRef<Record<string, boolean>>({});
   const given = useRef<Record<string, string>>({});
   const started = useRef(Date.now());
@@ -113,6 +114,8 @@ export function Player({
       return advance();
     }
     if (user?.settings.sfx) chime(correct ? "good" : "bad");
+    // Only first tries build a combo; a mistake resets it.
+    setCombo((c) => (correct && attempt === 0 && item.recycled === 0 ? c + 1 : correct ? c : 0));
     setInfo(inf);
     setStatus(correct ? "correct" : "wrong");
   }
@@ -173,7 +176,14 @@ export function Player({
           <button type="button" onClick={exit} className="grid h-10 w-10 place-items-center rounded-xl text-muted transition hover:bg-surface-2" aria-label={t("lesson.quit")}>
             <X size={22} />
           </button>
-          <ProgressBar value={(idx + (status !== "idle" ? 1 : 0)) / total} className="h-3" tone="good" />
+          <ProgressBar value={(idx + (status !== "idle" ? 1 : 0)) / total} className="h-4" tone="good" />
+          <AnimatePresence>
+            {combo >= 3 && mode !== "test" && (
+              <motion.span key={combo} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gold-soft px-2.5 py-1 text-sm font-extrabold text-gold-ink" aria-label={t("ex.combo", { n: combo })}>
+                🔥 {combo}
+              </motion.span>
+            )}
+          </AnimatePresence>
           <span className="shrink-0 text-sm font-semibold tabular-nums text-muted">{mode === "test" ? t("tests.question", { a: exNumber, b: exTotal }) : `${idx + 1}/${total}`}</span>
         </div>
       </header>
@@ -203,7 +213,7 @@ export function Player({
       </main>
 
       {isEx && status !== "idle" && item.step.kind === "exercise" && (
-        <FeedbackPanel ex={item.step.ex} correct={status === "correct"} info={info} onContinue={continueAfterFeedback} onRetry={status === "wrong" ? retry : undefined} />
+        <FeedbackPanel ex={item.step.ex} correct={status === "correct"} info={info} combo={combo} onContinue={continueAfterFeedback} onRetry={status === "wrong" ? retry : undefined} />
       )}
     </div>
   );

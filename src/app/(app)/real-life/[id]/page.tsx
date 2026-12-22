@@ -108,7 +108,7 @@ function RolePlay({ s, onDone }: { s: Scenario; onDone: () => void }) {
                   <Tr className="font-semibold">{l.tr}</Tr>
                   <AudioButton text={l.tr} size="sm" />
                 </div>
-                <p className="mt-0.5 text-sm opacity-80">{gloss(l.gloss)}</p>
+                <p className="mt-0.5 text-sm opacity-90">{gloss(l.gloss)}</p>
               </div>
             </motion.div>
           );

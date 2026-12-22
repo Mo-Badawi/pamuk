@@ -516,7 +516,7 @@ export function DialogueView({ ex, status, onAnswer, reveal }: ExProps<DialogueE
                   <Tr className="text-lg font-semibold">{text}</Tr>
                   {(!isGap || done) && text !== "…" && <AudioButton text={text} size="sm" />}
                 </div>
-                {(!isGap || done) && <p className="mt-1 text-sm opacity-80">{gloss(line.gloss)}</p>}
+                {(!isGap || done) && <p className="mt-1 text-sm opacity-90">{gloss(line.gloss)}</p>}
               </div>
             </div>
           );

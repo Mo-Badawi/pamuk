@@ -28,6 +28,7 @@ import {
   wordsLearned,
 } from "@/lib/progress";
 import { useStore, useUser } from "@/lib/store";
+import { Pamuk } from "@/components/ui/Pamuk";
 
 function WeekChart() {
   const user = useUser()!;
@@ -106,7 +107,9 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="flex items-center gap-4">
+        <Pamuk mood="wave" size={88} className="hidden sm:block" />
+        <div className="min-w-0">
         <h1 className="h-display flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl sm:text-4xl">
           <span>
             <Tr>{greetTr}</Tr>
@@ -123,6 +126,7 @@ export default function Dashboard() {
           )}
           {t("dashboard.subtitle")}
         </p>
+        </div>
       </div>
       <VoiceNotice />
 

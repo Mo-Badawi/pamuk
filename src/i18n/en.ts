@@ -57,6 +57,7 @@ export const en = {
     upgradeTitle: "Save your progress", upgradeNote: "Create an account and everything you’ve learned as a guest moves into it.", backToLogin: "Back to log in",
   },
   onboarding: {
+    pamukHi: "Merhaba! I’m Pamuk, a Van cat from Türkiye. Let’s learn Turkish together!",
     step: "Step {a} of {b}",
     welcomeTitle: "Hoş geldin! Welcome!", welcomeBody: "Let’s set up your Turkish journey. It takes less than a minute.",
     uiTitle: "Which language should we explain things in?", uiBody: "You can change this at any time — your progress stays.",
@@ -102,6 +103,7 @@ export const en = {
     retryLesson: "Try the lesson again", almost: "Almost there!",
   },
   ex: {
+    combo: "{n} in a row!",
     correct: ["Doğru! Correct!", "Harika! Great!", "Çok iyi! Very good!", "Süper!", "Aferin! Well done!"],
     incorrect: "Not quite — let’s see why",
     accent: "Accepted — but watch the Turkish letters: {answer}",

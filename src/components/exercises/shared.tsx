@@ -70,12 +70,12 @@ export function CheckButton({ disabled, onClick, label }: { disabled?: boolean; 
 
 export function choiceClass(state: "idle" | "selected" | "correct" | "wrong" | "dim") {
   return clsx(
-    "relative w-full rounded-2xl border-2 px-4 py-3.5 text-start transition active:scale-[0.99] disabled:cursor-default",
-    state === "idle" && "border-line bg-surface hover:border-brand/50 hover:bg-brand-soft/40",
-    state === "selected" && "border-brand bg-brand-soft",
-    state === "correct" && "border-good bg-good-soft",
-    state === "wrong" && "border-bad bg-bad-soft",
-    state === "dim" && "border-line bg-surface opacity-55",
+    "tile3d relative w-full rounded-2xl border-2 px-4 py-3.5 text-start font-bold disabled:cursor-default",
+    state === "idle" && "border-line bg-surface [--edge:var(--line-strong)] hover:bg-surface-2/70",
+    state === "selected" && "border-cobalt/60 bg-cobalt-soft text-cobalt-ink [--edge:var(--cobalt)] dark:text-cobalt",
+    state === "correct" && "border-good/60 bg-good-soft text-good-ink [--edge:var(--good)] dark:text-good",
+    state === "wrong" && "border-bad/60 bg-bad-soft text-bad-ink [--edge:var(--bad)] dark:text-bad",
+    state === "dim" && "border-line bg-surface opacity-55 [--edge:var(--line-strong)]",
   );
 }
 
@@ -116,7 +116,7 @@ export function TurkishKeys({ inputRef, value, onChange, disabled }: { inputRef:
               el?.setSelectionRange(start + 1, start + 1);
             });
           }}
-          className="h-10 min-w-10 rounded-lg border border-line bg-surface px-2 text-lg font-semibold transition hover:bg-brand-soft disabled:opacity-40"
+          className="tile3d h-11 min-w-11 rounded-xl border-2 border-line bg-surface px-2 text-lg font-extrabold [--edge:var(--line-strong)] hover:bg-brand-soft disabled:opacity-40"
           lang="tr"
         >
           {k}
@@ -154,7 +154,7 @@ export function useChoiceKeys(order: number[], sel: number | null, setSel: (i: n
 /** Small keyboard hint shown on desktop next to an option. */
 export function KeyHint({ n }: { n: number }) {
   return (
-    <span aria-hidden className="pointer-events-none absolute end-2 top-2 hidden h-5 min-w-5 place-items-center rounded-md border border-line px-1 text-[10px] font-bold text-muted sm:grid">
+    <span aria-hidden className="pointer-events-none absolute end-2 top-2 hidden h-6 min-w-6 place-items-center rounded-lg border-2 border-line px-1 text-[11px] font-extrabold text-muted sm:grid">
       {n}
     </span>
   );

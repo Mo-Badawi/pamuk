@@ -11,9 +11,8 @@
     "build:single": "node spa/build.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.0",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
-    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
+    "@fontsource-variable/baloo-bhaijaan-2": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
     "clsx": "^2.1.1",
     "firebase": "^11.10.0",
     "framer-motion": "12.23.12",

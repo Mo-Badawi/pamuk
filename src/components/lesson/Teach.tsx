@@ -249,7 +249,7 @@ export function DialogueBlock({ lines, meSpeaker }: { lines: { speaker: string; 
                   <Tr className="text-lg font-semibold">{line.tr}</Tr>
                   <AudioButton text={line.tr} size="sm" />
                 </div>
-                {showTr && <p className="mt-1 text-sm opacity-80">{gloss(line.gloss)}</p>}
+                {showTr && <p className="mt-1 text-sm opacity-90">{gloss(line.gloss)}</p>}
               </div>
             </motion.div>
           );

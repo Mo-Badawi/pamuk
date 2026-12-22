@@ -73,8 +73,8 @@ export function ProgressBar({ value, className, tone = "brand", label }: { value
   const { t } = useT();
   const color = { brand: "bg-gradient-to-r from-brand to-cobalt", gold: "bg-gradient-to-r from-gold to-accent", good: "bg-good", accent: "bg-accent" }[tone];
   return (
-    <div className={clsx("h-2.5 w-full overflow-hidden rounded-full bg-surface-2", className)} role="progressbar" aria-label={label ?? t("common.progress")} aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
-      <motion.div className={clsx("h-full rounded-full", color)} initial={{ width: 0 }} animate={{ width: `${Math.min(100, Math.max(0, value * 100))}%` }} transition={{ type: "spring", stiffness: 80, damping: 18 }} />
+    <div className={clsx("h-3.5 w-full overflow-hidden rounded-full bg-surface-2", className)} role="progressbar" aria-label={label ?? t("common.progress")} aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
+      <motion.div className={clsx("bar-shine h-full rounded-full", color)} initial={{ width: 0 }} animate={{ width: `${Math.min(100, Math.max(0, value * 100))}%` }} transition={{ type: "spring", stiffness: 80, damping: 18 }} />
     </div>
   );
 }

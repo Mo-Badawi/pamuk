@@ -8,7 +8,8 @@ import { useCallback, useState } from "react";
 import { FullScreenLoader, useAuthGuard } from "@/components/layout/AppShell";
 import { Player, type PlayerResult } from "@/components/lesson/Player";
 import { AnswerReview, ResultStats } from "@/components/lesson/Results";
-import { Illustration } from "@/components/ui/primitives";
+import { Confetti } from "@/components/ui/Confetti";
+import { Pamuk } from "@/components/ui/Pamuk";
 import { LESSON_BY_ID, LESSONS, UNIT_BY_ID, UNITS } from "@/content/curriculum";
 import { useT } from "@/i18n";
 import { checkpointUnlocked, lessonUnlocked, LEVELS, levelUnlocked, unitUnlocked } from "@/lib/progress";
@@ -69,7 +70,7 @@ export default function LessonPage() {
     return (
       <main className="paper page-panel grid place-items-center p-6 text-center">
         <div className="card max-w-md p-8">
-          <Illustration emoji="🔒" size="lg" className="mx-auto" />
+          <Pamuk mood="sleep" size={120} className="mx-auto" />
           <h1 className="h-display mt-4 text-2xl">{loc(lesson.title)}</h1>
           <p className="mt-2 text-muted">{hint}</p>
           <Link href="/learn" className="btn-primary mt-6">
@@ -90,9 +91,10 @@ export default function LessonPage() {
     return (
       <div className="paper page-panel px-4 py-10">
         <div className="mx-auto max-w-2xl space-y-6">
-          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center">
+          {result.passed && <Confetti />}
+          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }} className="text-center">
             <div className="mx-auto w-fit">
-              <Illustration emoji={result.passed ? (result.score >= 0.999 ? "🌟" : "🎉") : "💪"} size="xl" />
+              <Pamuk mood={result.passed ? "cheer" : "think"} size={150} />
             </div>
             <h1 className="h-display mt-4 text-3xl sm:text-4xl">{result.passed ? t("lesson.completeTitle") : t("lesson.almost")}</h1>
             <p className="mt-1 text-muted">

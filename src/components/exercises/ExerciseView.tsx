@@ -8,6 +8,7 @@ import type { Exercise } from "@/content/types";
 import { useT } from "@/i18n";
 import { ArrangeView, ChoiceView, DialogueView, FillView, ListenView, MatchView, SpeakView, SuffixView, TranslateView, TypeView } from "./kinds";
 import { type AnswerInfo, type Status, optText } from "./shared";
+import { Pamuk } from "../ui/Pamuk";
 import { Tr } from "../ui/primitives";
 
 export function ExerciseView(props: { ex: Exercise; status: Status; onAnswer: (correct: boolean, info?: AnswerInfo) => void; reveal: boolean }) {
@@ -64,7 +65,7 @@ export function useCorrectAnswer() {
 }
 
 /** Feedback after an answer: praise, or the correct answer + the rule, with retry. */
-export function FeedbackPanel({ ex, correct, info, onContinue, onRetry }: { ex: Exercise; correct: boolean; info?: AnswerInfo; onContinue: () => void; onRetry?: () => void }) {
+export function FeedbackPanel({ ex, correct, info, combo = 0, onContinue, onRetry }: { ex: Exercise; correct: boolean; info?: AnswerInfo; combo?: number; onContinue: () => void; onRetry?: () => void }) {
   const { t, loc, list } = useT();
   const answer = useCorrectAnswer()(ex);
   const praise = useMemo(() => {
@@ -74,29 +75,35 @@ export function FeedbackPanel({ ex, correct, info, onContinue, onRetry }: { ex: 
 
   return (
     <motion.div
-      initial={{ y: 40, opacity: 0 }}
+      initial={{ y: 80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 260, damping: 24 }}
-      className={clsx("fixed inset-x-0 bottom-0 z-40 border-t-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 shadow-lift", correct ? "border-good/40 bg-good-soft" : "border-bad/40 bg-bad-soft")}
+      transition={{ type: "spring", stiffness: 320, damping: 26 }}
+      className={clsx("fixed inset-x-0 bottom-0 z-40 border-t-4 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4", correct ? "border-good/50 bg-good-soft" : "border-bad/50 bg-bad-soft")}
       role="status"
       aria-live="assertive"
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <p className={clsx("flex items-center gap-2 text-lg font-bold", correct ? "text-good" : "text-bad")}>
-            {correct ? <CheckCircle2 size={22} /> : <XCircle size={22} />}
-            {correct ? (info?.accent ? t("ex.accent", { answer: info.accent }) : praise) : t("ex.incorrect")}
-          </p>
-          {!correct && ex.kind !== "match" && (
-            <p className="mt-1.5 text-ink">
-              <span className="font-semibold">{t("common.correctAnswer")}: </span>
-              <Tr className="font-bold">{answer}</Tr>
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <motion.div initial={{ scale: 0.6, rotate: -8 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 400, damping: 14 }} className="hidden sm:block">
+            <Pamuk mood={correct ? "cheer" : "sad"} size={76} />
+          </motion.div>
+          <div className="min-w-0 flex-1">
+            <p className={clsx("flex items-center gap-2 text-xl font-extrabold", correct ? "text-good-ink dark:text-good" : "text-bad-ink dark:text-bad")}>
+              {correct ? <CheckCircle2 size={24} strokeWidth={2.6} /> : <XCircle size={24} strokeWidth={2.6} />}
+              {correct ? (info?.accent ? t("ex.accent", { answer: info.accent }) : praise) : t("ex.incorrect")}
             </p>
-          )}
-          <p className="mt-1.5 flex items-start gap-2 text-sm text-ink/85">
-            <Lightbulb size={16} className="mt-0.5 shrink-0 text-gold-ink" />
-            <span>{loc(ex.explain)}</span>
-          </p>
+            {correct && combo >= 3 && <p className="mt-1 text-sm font-extrabold text-gold-ink">🔥 {t("ex.combo", { n: combo })}</p>}
+            {!correct && ex.kind !== "match" && (
+              <p className="mt-1.5 text-ink">
+                <span className="font-bold">{t("common.correctAnswer")}: </span>
+                <Tr className="font-extrabold">{answer}</Tr>
+              </p>
+            )}
+            <p className="mt-1.5 flex items-start gap-2 text-sm text-ink/85">
+              <Lightbulb size={16} className="mt-0.5 shrink-0 text-gold-ink" />
+              <span>{loc(ex.explain)}</span>
+            </p>
+          </div>
         </div>
         <div className="flex shrink-0 gap-2">
           {!correct && onRetry && (
@@ -104,7 +111,7 @@ export function FeedbackPanel({ ex, correct, info, onContinue, onRetry }: { ex: 
               <RotateCcw size={16} /> {t("common.tryAgain")}
             </button>
           )}
-          <button type="button" autoFocus className={clsx("btn flex-1 px-8 text-white sm:flex-none", correct ? "bg-good" : "bg-bad")} onClick={onContinue}>
+          <button type="button" autoFocus className={clsx("flex-1 px-10 sm:flex-none", correct ? "btn-good" : "btn-bad")} onClick={onContinue}>
             {t("common.continue")}
           </button>
         </div>

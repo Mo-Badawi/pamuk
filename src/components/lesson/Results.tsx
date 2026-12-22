@@ -10,7 +10,7 @@ import { formatDuration } from "@/lib/dates";
 import { chime } from "@/lib/speech";
 import { useUser } from "@/lib/store";
 import { useCorrectAnswer } from "../exercises/ExerciseView";
-import { ProgressRing, RichText, Tr } from "../ui/primitives";
+import { RichText, Tr } from "../ui/primitives";
 import type { PlayerResult } from "./Player";
 
 /** Short human-readable description of an exercise for review lists. */
@@ -86,31 +86,27 @@ export function ResultStats({ score, xp, seconds, passed }: { score: number; xp:
     if (user?.settings.sfx) chime(passed ? "level" : "bad");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const tile = "tile3d flex flex-col items-center gap-1.5 rounded-3xl border-2 p-3 text-center";
   return (
     <div className="grid grid-cols-3 gap-3">
-      <div className="card flex flex-col items-center gap-2 p-4">
-        <ProgressRing value={score} size={64} tone={passed ? "good" : "gold"}>
-          <Target size={18} className={passed ? "text-good" : "text-gold-ink"} />
-        </ProgressRing>
-        <p className="text-xl font-bold">{pct(score)}</p>
-        <p className="text-center text-xs text-muted">{t("lesson.accuracy")}</p>
-      </div>
-      <div className="card flex flex-col items-center gap-2 p-4">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-gold-soft">
-          <Zap size={26} className="fill-gold text-gold-ink" />
+      <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} className={clsx(tile, "border-gold/60 bg-gold-soft [--edge:var(--gold-deep)]")}>
+        <p className="text-xs font-extrabold uppercase tracking-wide text-gold-ink">{t("lesson.xpEarned")}</p>
+        <span className="flex items-center gap-1 text-2xl font-extrabold text-gold-ink">
+          <Zap size={22} className="fill-gold text-gold-ink" /> +{num(xp)}
         </span>
-        <motion.p initial={{ scale: 0.5 }} animate={{ scale: 1 }} className="text-xl font-bold">
-          +{num(xp)}
-        </motion.p>
-        <p className="text-center text-xs text-muted">{t("lesson.xpEarned")}</p>
-      </div>
-      <div className="card flex flex-col items-center gap-2 p-4">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-brand-soft">
-          <Clock size={26} className="text-brand" />
+      </motion.div>
+      <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className={clsx(tile, passed ? "border-good/60 bg-good-soft [--edge:var(--good)]" : "border-accent/50 bg-accent-soft [--edge:var(--accent)]")}>
+        <p className={clsx("text-xs font-extrabold uppercase tracking-wide", passed ? "text-good-ink dark:text-good" : "text-accent-ink dark:text-accent")}>{t("lesson.accuracy")}</p>
+        <span className={clsx("flex items-center gap-1 text-2xl font-extrabold", passed ? "text-good-ink dark:text-good" : "text-accent-ink dark:text-accent")}>
+          <Target size={22} /> {pct(score)}
         </span>
-        <p className="text-xl font-bold">{formatDuration(seconds, locale)}</p>
-        <p className="text-center text-xs text-muted">{t("lesson.timeSpent")}</p>
-      </div>
+      </motion.div>
+      <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className={clsx(tile, "border-cobalt/50 bg-cobalt-soft [--edge:var(--cobalt)]")}>
+        <p className="text-xs font-extrabold uppercase tracking-wide text-cobalt-ink dark:text-cobalt">{t("lesson.timeSpent")}</p>
+        <span className="flex items-center gap-1 text-2xl font-extrabold text-cobalt-ink dark:text-cobalt">
+          <Clock size={22} /> {formatDuration(seconds, locale)}
+        </span>
+      </motion.div>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Illustration, Logo, ProgressBar } from "@/components/ui/primitives";
 import type { Locale, NativeLanguage } from "@/content/types";
 import { useT } from "@/i18n";
 import { useStore, useUser } from "@/lib/store";
+import { Pamuk, PamukSays } from "@/components/ui/Pamuk";
 
 const REASONS = ["travel", "study", "work", "family", "culture", "living"] as const;
 const REASON_EMOJI = { travel: "✈️", study: "🎓", work: "💼", family: "👨‍👩‍👧", culture: "🎬", living: "🏡" };
@@ -45,7 +46,7 @@ export default function Onboarding() {
     router.replace(placement ? "/exam/placement" : "/lesson/a1-alphabet");
   };
 
-  const card = (selected: boolean) => clsx("flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-start transition", selected ? "border-brand bg-brand-soft" : "border-line bg-surface hover:border-brand/40");
+  const card = (selected: boolean) => clsx("tile3d flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-start", selected ? "border-cobalt/60 bg-cobalt-soft [--edge:var(--cobalt)]" : "border-line bg-surface hover:bg-surface-2/70");
 
   return (
     <main className="paper page-panel px-4 py-8">
@@ -59,16 +60,16 @@ export default function Onboarding() {
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="card p-6 sm:p-8">
             {step === 0 && (
               <div className="text-center">
-                <div className="mx-auto mb-5 w-fit">
-                  <Illustration emoji="🇹🇷" size="xl" />
-                </div>
+                <PamukSays mood="wave" size={120} className="mx-auto mb-5 w-fit text-start">
+                  {t("onboarding.pamukHi")}
+                </PamukSays>
                 <h1 className="h-display text-3xl">{t("onboarding.welcomeTitle")}</h1>
                 <p className="mt-3 text-muted">{t("onboarding.welcomeBody")}</p>
               </div>
             )}
             {step === 1 && (
               <div>
-                <h1 className="h-display text-2xl">{t("onboarding.uiTitle")}</h1>
+                <div className="flex items-center gap-3"><Pamuk mood="happy" size={64} /><h1 className="h-display text-2xl">{t("onboarding.uiTitle")}</h1></div>
                 <p className="mb-5 mt-1 text-sm text-muted">{t("onboarding.uiBody")}</p>
                 <div className="space-y-3">
                   {(["ar", "en", "tr"] as Locale[]).map((l) => (
@@ -82,7 +83,7 @@ export default function Onboarding() {
             )}
             {step === 2 && (
               <div>
-                <h1 className="h-display text-2xl">{t("onboarding.nativeTitle")}</h1>
+                <div className="flex items-center gap-3"><Pamuk mood="think" size={64} /><h1 className="h-display text-2xl">{t("onboarding.nativeTitle")}</h1></div>
                 <p className="mb-5 mt-1 text-sm text-muted">{t("onboarding.nativeBody")}</p>
                 <div className="space-y-3">
                   {(["ar", "en", "other"] as NativeLanguage[]).map((n) => (
@@ -96,7 +97,7 @@ export default function Onboarding() {
             )}
             {step === 3 && (
               <div>
-                <h1 className="h-display mb-5 text-2xl">{t("onboarding.reasonTitle")}</h1>
+                <div className="flex items-center gap-3 mb-5"><Pamuk mood="happy" size={64} /><h1 className="h-display text-2xl">{t("onboarding.reasonTitle")}</h1></div>
                 <div className="grid grid-cols-2 gap-3">
                   {REASONS.map((r) => (
                     <button key={r} type="button" className={clsx(card(reason === r), "flex-col text-center")} onClick={() => setReason(r)}>
@@ -109,7 +110,7 @@ export default function Onboarding() {
             )}
             {step === 4 && (
               <div>
-                <h1 className="h-display text-2xl">{t("onboarding.goalTitle")}</h1>
+                <div className="flex items-center gap-3"><Pamuk mood="cheer" size={64} /><h1 className="h-display text-2xl">{t("onboarding.goalTitle")}</h1></div>
                 <p className="mb-5 mt-1 text-sm text-muted">{t("onboarding.goalBody")}</p>
                 <div className="space-y-3">
                   {GOALS.map((g) => (
@@ -123,7 +124,7 @@ export default function Onboarding() {
             )}
             {step === 5 && (
               <div>
-                <h1 className="h-display mb-5 text-2xl">{t("onboarding.levelTitle")}</h1>
+                <div className="flex items-center gap-3 mb-5"><Pamuk mood="think" size={64} /><h1 className="h-display text-2xl">{t("onboarding.levelTitle")}</h1></div>
                 <div className="space-y-3">
                   <button type="button" className={card(false)} onClick={() => finish(false)}>
                     <Illustration emoji="🌱" size="md" />

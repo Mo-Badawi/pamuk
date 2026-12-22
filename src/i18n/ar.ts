@@ -58,6 +58,7 @@ export const ar: Dict = {
     upgradeTitle: "احفظ تقدّمك", upgradeNote: "أنشئ حسابًا وسينتقل إليه كل ما تعلّمته بصفتك ضيفًا.", backToLogin: "العودة إلى تسجيل الدخول",
   },
   onboarding: {
+    pamukHi: "مرحبًا! أنا بامُك، قطّ من مدينة وان في تركيا. هيّا نتعلّم التركية معًا!",
     step: "الخطوة {a} من {b}",
     welcomeTitle: "Hoş geldin! أهلًا بك!", welcomeBody: "لنجهّز رحلتك مع التركية. لن يستغرق ذلك أكثر من دقيقة.",
     uiTitle: "بأي لغة نشرح لك؟", uiBody: "يمكنك تغييرها في أي وقت — وسيبقى تقدّمك محفوظًا.",
@@ -103,6 +104,7 @@ export const ar: Dict = {
     retryLesson: "أعد الدرس", almost: "اقتربت!",
   },
   ex: {
+    combo: "{n} على التوالي!",
     correct: ["Doğru! صحيح!", "Harika! رائع!", "Çok iyi! ممتاز!", "Süper!", "Aferin! أحسنت!"],
     incorrect: "ليس تمامًا — لنرَ السبب",
     accent: "مقبولة — لكن انتبه للحروف التركية: {answer}",

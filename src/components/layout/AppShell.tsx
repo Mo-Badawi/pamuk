@@ -10,6 +10,7 @@ import { dueCards, effectiveStreak, todayXP } from "@/lib/progress";
 import { useStore, useUser } from "@/lib/store";
 import { useHydrated } from "../Providers";
 import { LanguageSwitcher, Logo, ProgressRing, ThemeToggle } from "../ui/primitives";
+import { Pamuk } from "@/components/ui/Pamuk";
 
 const NAV: { href: string; key: TKey; short?: TKey; icon: typeof Home; mobile?: boolean }[] = [
   { href: "/dashboard", key: "nav.dashboard", icon: Home, mobile: true },
@@ -40,7 +41,12 @@ export function useAuthGuard({ requireOnboarded = true } = {}) {
 export function FullScreenLoader() {
   return (
     <div className="grid min-h-dvh place-items-center">
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand-soft border-t-brand" />
+      <div className="flex flex-col items-center gap-3">
+        <Pamuk mood="happy" size={96} className="animate-bob motion-reduce:animate-none" />
+        <div className="h-3 w-24 overflow-hidden rounded-full bg-surface-2">
+          <div className="h-full w-1/3 animate-[loader_1s_ease-in-out_infinite] rounded-full bg-brand" />
+        </div>
+      </div>
     </div>
   );
 }

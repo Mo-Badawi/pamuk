@@ -9,6 +9,7 @@ import { LanguageSwitcher, Logo, ThemeToggle } from "@/components/ui/primitives"
 import { useT } from "@/i18n";
 import { cloudEnabled, cloudRequestReset } from "@/lib/cloud";
 import { useAccount, useStore, useUser } from "@/lib/store";
+import { Pamuk } from "@/components/ui/Pamuk";
 
 type Mode = "login" | "register" | "forgot";
 
@@ -103,6 +104,9 @@ function AuthForm() {
         <Link href="/" className="mb-6 flex justify-center">
           <Logo />
         </Link>
+        <div aria-hidden className="relative z-10 -mb-4 flex justify-center">
+          <Pamuk mood={mode === "register" ? "cheer" : "wave"} size={92} />
+        </div>
         <div className="card p-6 sm:p-8">
           <>
               <h1 className="h-display mb-6 text-center text-3xl">{title}</h1>
