@@ -19,11 +19,11 @@ const out = await esbuild.build({
   format: "iife",
   target: "es2020",
   jsx: "automatic",
-  // Optional overrides of src/lib/cloud-config.ts (only when set, e.g. tests against a local Supabase).
+  // Optional overrides of src/lib/cloud-config.ts (only when set, e.g. tests against the Firebase emulators).
   define: {
     "process.env.NODE_ENV": '"production"',
     ...Object.fromEntries(
-      ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "NEXT_PUBLIC_EMAIL_SENDING"].map((k) => [`process.env.${k}`, k in process.env ? JSON.stringify(process.env[k]) : "undefined"]),
+      ["NEXT_PUBLIC_FIREBASE_API_KEY", "NEXT_PUBLIC_FIREBASE_PROJECT_ID", "NEXT_PUBLIC_FIREBASE_EMULATOR"].map((k) => [`process.env.${k}`, k in process.env ? JSON.stringify(process.env[k]) : "undefined"]),
     ),
   },
   alias: { "next/link": resolve(root, "spa/next-link.tsx"), "next/navigation": resolve(root, "spa/next-navigation.ts"), "@": resolve(root, "src") },

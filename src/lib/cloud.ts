@@ -1,139 +1,142 @@
 /**
- * Supabase backend: accounts (Supabase Auth) and progress sync (table
- * `learner_state`, one JSON document per user — see supabase/schema.sql).
+ * Firebase backend: accounts (Firebase Authentication) and progress sync
+ * (Firestore document `learners/{uid}`, one JSON document per user — see
+ * firebase/firestore.rules).
  *
  * Everything here is optional: when no project is configured (cloud-config.ts)
  * `cloudEnabled` is false and the app keeps its device-only accounts.
  * The app always works from its local copy; the cloud copy is a synced backup,
  * so lessons keep working offline and are uploaded when the connection returns.
  */
-import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./cloud-config";
+import { type FirebaseApp, initializeApp } from "firebase/app";
+import {
+  type Auth,
+  connectAuthEmulator,
+  createUserWithEmailAndPassword,
+  deleteUser,
+  EmailAuthProvider,
+  getAuth,
+  GoogleAuthProvider,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+  type User as FirebaseUser,
+} from "firebase/auth";
+import { connectFirestoreEmulator, deleteDoc, doc, type Firestore, getDoc, getFirestore, setDoc, setLogLevel } from "firebase/firestore/lite";
+import { FIREBASE_CONFIG, FIREBASE_EMULATOR } from "./cloud-config";
 import type { UserData } from "./model";
 
-export const cloudEnabled = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+export const cloudEnabled = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
 export const SCHEMA_VERSION = 1;
+const COLLECTION = "learners";
 
-let client: SupabaseClient | null = null;
+/** The signed-in person, as the rest of the app sees them. */
+export interface CloudUser {
+  id: string;
+  email: string;
+  name: string;
+}
 
-export function sb(): SupabaseClient | null {
+let fb: { app: FirebaseApp; auth: Auth; db: Firestore } | null = null;
+
+function client() {
   if (!cloudEnabled || typeof window === "undefined") return null;
-  client ??= createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: {
-      // PKCE puts the code in ?code=… (not in #…), which keeps the hash router of the single-file build intact.
-      flowType: "pkce",
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false,
-      storageKey: "turkish-academy-auth",
-    },
-  });
-  return client;
+  if (!fb) {
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    // Being offline is normal here (the sync status shows it), so no console noise for failed requests.
+    setLogLevel("silent");
+    if (FIREBASE_EMULATOR) {
+      connectAuthEmulator(auth, `http://${FIREBASE_EMULATOR}:9099`, { disableWarnings: true });
+      connectFirestoreEmulator(db, FIREBASE_EMULATOR, 8080);
+    }
+    fb = { app, auth, db };
+  }
+  return fb;
 }
 
-/** Where email links (confirmation, password reset) bring the user back to. */
-function returnUrl(kind: "confirm" | "reset"): string {
-  return `${window.location.origin}${window.location.pathname}?auth=${kind}`;
-}
+const toUser = (u: FirebaseUser): CloudUser => ({ id: u.uid, email: (u.email ?? "").toLowerCase(), name: u.displayName ?? "" });
+const code = (e: unknown) => String((e as { code?: string })?.code ?? "");
+const isNetwork = (e: unknown) => code(e) === "auth/network-request-failed" || code(e) === "unavailable" || e instanceof TypeError;
+/** Where links in Firebase's emails (verify, reset) bring the user back to. */
+const continueUrl = () => ({ url: `${window.location.origin}${window.location.pathname}` });
 
-const isNetwork = (e: unknown) => e instanceof TypeError || /fetch|network|Failed to fetch|Load failed/i.test(String((e as Error)?.message ?? e));
-
-export type SignUpResult = { kind: "session"; user: User } | { kind: "confirm" } | { kind: "exists" } | { kind: "error"; network: boolean };
-export type SignInResult = { kind: "session"; user: User } | { kind: "wrong" } | { kind: "unconfirmed" } | { kind: "error"; network: boolean };
+export type SignUpResult = { kind: "session"; user: CloudUser } | { kind: "exists" } | { kind: "error"; network: boolean };
+export type SignInResult = { kind: "session"; user: CloudUser } | { kind: "wrong" } | { kind: "cancelled" } | { kind: "error"; network: boolean };
 
 export async function cloudSignUp(name: string, email: string, password: string): Promise<SignUpResult> {
-  const c = sb();
+  const c = client();
   if (!c) return { kind: "error", network: false };
   try {
-    const { data, error } = await c.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: returnUrl("confirm") } });
-    if (error) {
-      if (/already registered|already exists/i.test(error.message) || error.code === "user_already_exists") return { kind: "exists" };
-      return { kind: "error", network: isNetwork(error) || error.status === 0 };
-    }
-    // With email confirmation on, Supabase hides existing emails behind a user with no identities.
-    if (data.user && data.user.identities && data.user.identities.length === 0) return { kind: "exists" };
-    if (data.session && data.user) return { kind: "session", user: data.user };
-    return { kind: "confirm" };
+    const { user } = await createUserWithEmailAndPassword(c.auth, email, password);
+    if (name) await updateProfile(user, { displayName: name.slice(0, 80) }).catch(() => {});
+    // A courtesy check of the address; the account works right away.
+    void sendEmailVerification(user, continueUrl()).catch(() => {});
+    return { kind: "session", user: { ...toUser(user), name: name || user.displayName || "" } };
   } catch (e) {
+    if (code(e) === "auth/email-already-in-use") return { kind: "exists" };
     return { kind: "error", network: isNetwork(e) };
   }
 }
 
 export async function cloudSignIn(email: string, password: string): Promise<SignInResult> {
-  const c = sb();
+  const c = client();
   if (!c) return { kind: "error", network: false };
   try {
-    const { data, error } = await c.auth.signInWithPassword({ email, password });
-    if (error) {
-      if (error.code === "email_not_confirmed" || /not confirmed/i.test(error.message)) return { kind: "unconfirmed" };
-      if (error.code === "invalid_credentials" || error.status === 400) return { kind: "wrong" };
-      return { kind: "error", network: isNetwork(error) || error.status === 0 };
-    }
-    return { kind: "session", user: data.user };
+    const { user } = await signInWithEmailAndPassword(c.auth, email, password);
+    return { kind: "session", user: toUser(user) };
   } catch (e) {
+    const k = code(e);
+    if (k === "auth/invalid-credential" || k === "auth/wrong-password" || k === "auth/user-not-found" || k === "auth/invalid-email" || k === "auth/invalid-login-credentials") return { kind: "wrong" };
+    return { kind: "error", network: isNetwork(e) };
+  }
+}
+
+export async function cloudSignInWithGoogle(): Promise<SignInResult> {
+  const c = client();
+  if (!c) return { kind: "error", network: false };
+  try {
+    const { user } = await signInWithPopup(c.auth, new GoogleAuthProvider());
+    return { kind: "session", user: toUser(user) };
+  } catch (e) {
+    const k = code(e);
+    if (k === "auth/popup-closed-by-user" || k === "auth/cancelled-popup-request" || k === "auth/user-cancelled") return { kind: "cancelled" };
     return { kind: "error", network: isNetwork(e) };
   }
 }
 
 export async function cloudSignOut(): Promise<void> {
+  const c = client();
+  if (!c) return;
   try {
-    await sb()?.auth.signOut({ scope: "local" });
+    await signOut(c.auth);
   } catch {
     /* offline: the local session is cleared anyway */
   }
 }
 
-export async function cloudUser(): Promise<User | null> {
-  const c = sb();
+export async function cloudUser(): Promise<CloudUser | null> {
+  const c = client();
   if (!c) return null;
-  const { data } = await c.auth.getSession();
-  return data.session?.user ?? null;
-}
-
-export async function cloudResendConfirmation(email: string): Promise<boolean> {
-  const c = sb();
-  if (!c) return false;
-  const { error } = await c.auth.resend({ type: "signup", email, options: { emailRedirectTo: returnUrl("confirm") } });
-  return !error;
+  await c.auth.authStateReady();
+  return c.auth.currentUser ? toUser(c.auth.currentUser) : null;
 }
 
 export async function cloudRequestReset(email: string): Promise<"ok" | "error"> {
-  const c = sb();
+  const c = client();
   if (!c) return "error";
   try {
-    const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: returnUrl("reset") });
-    return error ? "error" : "ok";
-  } catch {
-    return "error";
-  }
-}
-
-export async function cloudSetPassword(password: string): Promise<"ok" | "error"> {
-  const c = sb();
-  if (!c) return "error";
-  const { error } = await c.auth.updateUser({ password });
-  return error ? "error" : "ok";
-}
-
-/**
- * Called once on start-up: finishes an email link (?auth=confirm|reset&code=…).
- * Returns what happened so the UI can react, and cleans the URL.
- */
-export async function handleAuthRedirect(): Promise<{ kind: "confirm" | "reset"; user: User | null } | null> {
-  if (typeof window === "undefined") return null;
-  const q = new URLSearchParams(window.location.search);
-  const kind = q.get("auth");
-  if (kind !== "confirm" && kind !== "reset") return null;
-  const code = q.get("code");
-  window.history.replaceState(null, "", window.location.pathname + window.location.hash);
-  const c = sb();
-  if (!c || !code) return { kind, user: null };
-  try {
-    const { data, error } = await c.auth.exchangeCodeForSession(code);
-    // Opened in another browser: the email is confirmed, but there is no session here.
-    return { kind, user: error ? null : data.user };
-  } catch {
-    return { kind, user: null };
+    await sendPasswordResetEmail(c.auth, email, continueUrl());
+    return "ok";
+  } catch (e) {
+    // Do not reveal whether an address has an account.
+    return code(e) === "auth/user-not-found" ? "ok" : "error";
   }
 }
 
@@ -143,14 +146,12 @@ export interface RemoteState {
 }
 
 export async function loadState(userId: string): Promise<RemoteState | null | "error"> {
-  const c = sb();
+  const c = client();
   if (!c) return "error";
   try {
-    // Our own sync retries (every 30 s and when the connection returns), so fail fast here.
-    const { data, error } = await c.from("learner_state").select("data").eq("user_id", userId).retry(false).maybeSingle();
-    if (error) return "error";
-    if (!data) return null;
-    const d = data.data as UserData;
+    const snap = await getDoc(doc(c.db, COLLECTION, userId));
+    if (!snap.exists()) return null;
+    const d = JSON.parse(String(snap.get("json"))) as UserData;
     return { data: d, updatedAt: d.updatedAt ?? 0 };
   } catch {
     return "error";
@@ -158,26 +159,43 @@ export async function loadState(userId: string): Promise<RemoteState | null | "e
 }
 
 export async function saveState(userId: string, data: UserData): Promise<boolean> {
-  const c = sb();
+  const c = client();
   if (!c) return false;
   try {
-    const { error } = await c.from("learner_state").upsert({ user_id: userId, data, schema_version: SCHEMA_VERSION, updated_at: new Date().toISOString() });
-    return !error;
+    // Stored as one JSON string: Firestore rejects undefined values and nested arrays.
+    await setDoc(doc(c.db, COLLECTION, userId), { json: JSON.stringify(data), schemaVersion: SCHEMA_VERSION, updatedAt: Date.now() });
+    return true;
   } catch {
     return false;
   }
 }
 
-/** Deletes the auth user; profile and progress rows go with it (on delete cascade). */
-export async function cloudDeleteAccount(): Promise<boolean> {
-  const c = sb();
-  if (!c) return false;
+/**
+ * Deletes the progress document and then the account itself.
+ * Firebase only deletes an account shortly after signing in, so the person
+ * confirms who they are first (password, or the Google window).
+ */
+export async function cloudDeleteAccount(askPassword: () => string | null): Promise<"ok" | "cancelled" | "wrong" | "error"> {
+  const c = client();
+  const user = c?.auth.currentUser;
+  if (!c || !user) return "error";
   try {
-    const { error } = await c.rpc("delete_my_account");
-    if (error) return false;
-    await cloudSignOut();
-    return true;
-  } catch {
-    return false;
+    const last = Date.parse(user.metadata.lastSignInTime ?? "") || 0;
+    if (Date.now() - last > 4 * 60_000) {
+      if (user.providerData.some((p) => p.providerId === "google.com")) await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      else {
+        const pw = askPassword();
+        if (!pw) return "cancelled";
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email ?? "", pw));
+      }
+    }
+    await deleteDoc(doc(c.db, COLLECTION, user.uid));
+    await deleteUser(user);
+    return "ok";
+  } catch (e) {
+    const k = code(e);
+    if (k === "auth/invalid-credential" || k === "auth/wrong-password" || k === "auth/invalid-login-credentials") return "wrong";
+    if (k === "auth/popup-closed-by-user" || k === "auth/cancelled-popup-request") return "cancelled";
+    return "error";
   }
 }

@@ -5,7 +5,7 @@
  * progress live on this device only.
  *
  * Future integration: implement the same `StateStorage` interface against
- * Supabase (see supabase/schema.sql and README) to sync progress across devices.
+ * Firebase (see src/lib/cloud.ts and README) to sync progress across devices.
  */
 import type { StateStorage } from "zustand/middleware";
 

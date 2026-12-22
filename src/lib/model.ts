@@ -1,6 +1,6 @@
 /**
  * Learner data model. Persisted through a storage adapter (see lib/storage.ts).
- * Mirrors supabase/schema.sql so a cloud backend can be swapped in.
+ * Stored as one JSON document per user in Firestore (learners/{uid}).
  */
 import type { GrammarTag, Locale, NativeLanguage, Skill } from "@/content/types";
 import type { SrsCard } from "./fsrs";
@@ -19,7 +19,7 @@ export interface Account {
   passHash?: string;
   salt?: string;
   guest: boolean;
-  /** Supabase account: progress is synced to the cloud. */
+  /** Firebase account: progress is synced to the cloud. */
   cloud?: boolean;
   createdAt: number;
 }

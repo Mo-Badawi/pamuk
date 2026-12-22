@@ -271,9 +271,10 @@ export default function SettingsPage() {
               onClick={async () => {
                 if (!confirm(t("settings.deleteConfirm"))) return;
                 setDeleting(true);
-                const ok = await deleteAccount();
+                const r = await deleteAccount(() => window.prompt(t("settings.deletePassword")));
                 setDeleting(false);
-                if (!ok) return pushToast({ kind: "info", title: t("settings.deleteFailed"), emoji: "⚠️" });
+                if (r === "cancelled") return;
+                if (r !== "ok") return pushToast({ kind: "info", title: t(r === "wrong" ? "settings.deleteWrong" : "settings.deleteFailed"), emoji: "⚠️" });
                 pushToast({ kind: "info", title: t("settings.deleted"), emoji: "👋" });
                 router.replace("/");
               }}

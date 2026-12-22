@@ -13,13 +13,13 @@ import type { Exercise, Locale } from "@/content/types";
 import { dayKey, addDays, weekKey } from "./dates";
 import { type Grade, newCard, review } from "./fsrs";
 import { type Account, emptyDay, emptyUserData, type DayStat, type Prefs, type ThemePref, type UserData } from "./model";
-import type { User } from "@supabase/supabase-js";
-import { cloudDeleteAccount, cloudEnabled, cloudSignIn, cloudSignOut, cloudSignUp, loadState, saveState } from "./cloud";
+import { type CloudUser, cloudDeleteAccount, cloudEnabled, cloudSignIn, cloudSignInWithGoogle, cloudSignOut, cloudSignUp, loadState, saveState } from "./cloud";
 import { hashPassword, newId, storage } from "./storage";
 
 export type SyncStatus = "off" | "synced" | "saving" | "offline" | "signedOut";
-export type RegisterResult = "ok" | "exists" | "confirm" | "offline" | "error";
-export type LoginResult = "ok" | "wrong" | "unconfirmed" | "migrate-confirm" | "offline" | "error";
+export type RegisterResult = "ok" | "exists" | "offline" | "error";
+export type LoginResult = "ok" | "wrong" | "cancelled" | "offline" | "error";
+export type DeleteResult = "ok" | "cancelled" | "wrong" | "error";
 
 export interface Toast {
   id: string;
@@ -43,11 +43,13 @@ interface State {
 
   register: (name: string, email: string, password: string) => Promise<RegisterResult>;
   login: (email: string, password: string) => Promise<LoginResult>;
-  /** Signs a Supabase user in locally: loads their cloud progress or migrates progress from this device. */
-  adoptCloudUser: (user: User) => Promise<"ok" | "error">;
+  loginWithGoogle: () => Promise<LoginResult>;
+  /** Signs a cloud user in locally: loads their cloud progress or migrates progress from this device. */
+  adoptCloudUser: (user: CloudUser) => Promise<"ok" | "error">;
   continueAsGuest: (name: string) => void;
   logout: () => Promise<void>;
-  deleteAccount: () => Promise<boolean>;
+  /** askPassword: Firebase asks who you are again before deleting an account. */
+  deleteAccount: (askPassword?: () => string | null) => Promise<DeleteResult>;
 
   update: (fn: (d: UserData) => void) => void;
   addXP: (n: number) => void;
@@ -158,7 +160,6 @@ export const useStore = create<State>()(
               await cloudSignOut();
               return "offline";
             }
-            if (r.kind === "unconfirmed") return "unconfirmed";
             if (r.kind === "error") {
               if (legacyOk) return loginLocal(legacy!), "ok";
               return r.network ? "offline" : "error";
@@ -169,7 +170,7 @@ export const useStore = create<State>()(
               if (up.kind === "session") return (await get().adoptCloudUser(up.user)) === "ok" ? "ok" : (loginLocal(legacy!), "ok");
               if (up.kind === "exists") return "wrong";
               loginLocal(legacy!);
-              return up.kind === "confirm" ? "migrate-confirm" : "ok";
+              return "ok";
             }
             return "wrong";
           }
@@ -177,6 +178,16 @@ export const useStore = create<State>()(
           if (!acc || !acc.salt || (await hashPassword(password, acc.salt)) !== acc.passHash) return "wrong";
           set((s) => ({ currentId: acc.id, data: s.data[acc.id] ? s.data : { ...s.data, [acc.id]: emptyUserData(acc.name) } }));
           return "ok";
+        },
+        loginWithGoogle: async () => {
+          const r = await cloudSignInWithGoogle();
+          if (r.kind === "session") {
+            if ((await get().adoptCloudUser(r.user)) === "ok") return "ok";
+            await cloudSignOut();
+            return "offline";
+          }
+          if (r.kind === "error") return r.network ? "offline" : "error";
+          return r.kind;
         },
         continueAsGuest: (name) => {
           const existing = Object.values(get().accounts).find((a) => a.guest);
@@ -190,7 +201,7 @@ export const useStore = create<State>()(
         adoptCloudUser: async (user) => {
           const id = user.id;
           const email = (user.email ?? "").toLowerCase();
-          const meta = (user.user_metadata ?? {}) as { name?: string };
+          const meta = { name: user.name };
           const s = get();
           const local = s.data[id];
           const remote = await loadState(id);
@@ -251,11 +262,14 @@ export const useStore = create<State>()(
           }
           set({ currentId: undefined });
         },
-        deleteAccount: async () => {
+        deleteAccount: async (askPassword = () => null) => {
           const s = get();
           const id = s.currentId;
-          if (!id) return false;
-          if (s.accounts[id]?.cloud && !(await cloudDeleteAccount())) return false;
+          if (!id) return "error";
+          if (s.accounts[id]?.cloud) {
+            const r = await cloudDeleteAccount(askPassword);
+            if (r !== "ok") return r;
+          }
           set((st) => {
             const accounts = { ...st.accounts };
             const data = { ...st.data };
@@ -263,7 +277,7 @@ export const useStore = create<State>()(
             delete data[id];
             return { accounts, data, currentId: undefined, sync: { status: "off" } };
           });
-          return true;
+          return "ok";
         },
 
         update: (fn) => mutate(fn),
@@ -412,7 +426,7 @@ export function useAccount(): Account | undefined {
   return useStore((s) => (s.currentId ? s.accounts[s.currentId] : undefined));
 }
 
-/* ─────────── Cloud sync (only for Supabase accounts) ─────────── */
+/* ─────────── Cloud sync (only for cloud accounts) ─────────── */
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;

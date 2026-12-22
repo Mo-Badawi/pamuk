@@ -4,7 +4,7 @@ An interactive Turkish course from A0 to C2 (all six CEFR levels complete) with 
 
 **▶ Try it live: https://mo-badawi.github.io/turkish-academy/**
 
-The live site is `index.html` in this repository — the whole app built into one self-contained file (`npm run build:single`, then copy `dist/turkish-academy.html` to `index.html`). Accounts and progress sync through Supabase (see below); guests keep their progress in the browser.
+The live site is `index.html` in this repository — the whole app built into one self-contained file (`npm run build:single`, then copy `dist/turkish-academy.html` to `index.html`). Accounts and progress sync through Firebase (see below); guests keep their progress in the browser.
 
 ## Run
 
@@ -34,30 +34,24 @@ Requires Node 20+ (tests use Node's built-in TypeScript stripping, Node 22.6+).
 
 Progression: lessons unlock in order; a unit's checkpoint (70%) unlocks the next destination; all of a level's checkpoints unlock its final (80%), and passing a final opens the next level. The placement test (up to 59 items, A1–C2) credits units in order when each unit's items reach 75%, and stops as soon as a unit falls below that. A lesson counts as complete at ≥60% first-try accuracy.
 
-## Accounts and cloud sync (Supabase)
+## Accounts and cloud sync (Firebase)
 
-Without configuration, accounts live only in the browser (salted SHA-256 hashes in localStorage). With a Supabase project connected:
+Without configuration, accounts live only in the browser (salted SHA-256 hashes in localStorage). With the Firebase project connected (`src/lib/cloud-config.ts`):
 
-- sign-up with email confirmation, log in, forgot/reset password, delete account (Settings);
-- progress is one JSON document per learner in `learner_state`, uploaded 1.5 s after each change, when the tab is hidden and when the connection returns; downloaded at start-up and when the tab becomes visible. If two devices changed things, the most recent copy wins;
+- sign-up with email and password or **Continue with Google**, log in, "Forgot your password?" and delete account (Settings). Firebase sends the verification and password-reset emails itself; no SMTP service is needed;
+- progress is one JSON document per learner in Firestore, `learners/{uid}`, uploaded 1.5 s after each change, when the tab is hidden and when the connection returns; downloaded at start-up and when the tab becomes visible. If two devices changed things, the most recent copy wins;
 - the app always works from its local copy, so lessons keep working offline;
 - progress of a guest who creates an account, and of an account made on the device before sync existed, moves into the cloud account;
-- row-level security: a signed-in user can read and write only their own rows; the public key alone reads nothing.
+- security rules (`firebase/firestore.rules`): a signed-in user can read, write and delete only their own document, with a size limit and a fixed set of fields; everything else is closed.
 
-Setup:
+Setup (already done for the live project):
 
-1. Create a project at supabase.com.
-2. SQL Editor → paste `supabase/schema.sql` → Run (safe to run again).
-3. Authentication → URL Configuration: set **Site URL** to the site (e.g. `https://<user>.github.io/turkish-academy/`) and add the same URL followed by `**` to **Redirect URLs**.
-4. Put the Project URL and the **anon / publishable** key in `src/lib/cloud-config.ts` (both are public by design). Never use the `service_role` / secret key in the app.
-   Once email sending works, set `EMAIL_SENDING` there to `true` to show the "Forgot your password?" link.
-5. Rebuild (`npm run build:single`, copy `dist/turkish-academy.html` to `index.html`).
+1. Firebase console → create a project → add a **Web app** and copy its config into `src/lib/cloud-config.ts` (the config is public by design).
+2. Build → Authentication → enable **Email/Password** and **Google**. Settings → Authorized domains → add the site's domain (e.g. `<user>.github.io`).
+3. Build → Firestore Database → create (production mode), then **Rules** → paste `firebase/firestore.rules` → Publish.
+4. Rebuild (`npm run build:single`, copy `dist/turkish-academy.html` to `index.html`).
 
-Supabase's built-in email sender is for testing only and allows very few emails per hour. Before real users sign up, add your own SMTP provider (Authentication → Emails → SMTP settings), or confirmation and reset emails will stop arriving.
-
-**Current state of the live project:** SMTP is not working yet, so "Confirm email" is turned off (sign-up is instant) and the "Forgot your password?" link is hidden. When the SMTP password is fixed: turn "Confirm email" back on (Authentication → Sign In / Providers → Email) and set `EMAIL_SENDING = true`.
-
-End-to-end tests for this flow were run against a local Supabase (`supabase start`): sign-up and confirmation, second device, offline and reconnect, password reset, guest and local-account migration, account deletion and the security rules.
+Tests run against the local Firebase emulators (`firebase emulators:start --only auth,firestore --project demo-turkish-academy`, build with `NEXT_PUBLIC_FIREBASE_EMULATOR=127.0.0.1 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-turkish-academy`): sign-up, second device, offline and reconnect, wrong password, password reset, the security rules, guest and local-account migration, and account deletion. Build with `NEXT_PUBLIC_FIREBASE_API_KEY=""` for device-only accounts.
 
 ## Honest limitations / future integrations
 

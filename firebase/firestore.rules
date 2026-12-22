@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Turkish Academy: each learner's progress is one document, learners/{uid}.
+// A signed-in user can read, write and delete only their own document.
+// Everything else is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /learners/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['json', 'schemaVersion', 'updatedAt'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 900000
+        && request.resource.data.schemaVersion is int
+        && request.resource.data.updatedAt is int;
+    }
+  }
+}

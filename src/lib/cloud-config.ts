@@ -1,21 +1,23 @@
 /**
- * Supabase connection.
+ * Firebase connection (accounts + progress database).
  *
- * Both values are PUBLIC by design: the publishable (anon) key only allows what
- * the row-level security policies in supabase/schema.sql permit (each signed-in
- * user can read and write their own row, nothing else). Never put the
- * service_role / secret key here.
+ * These values are PUBLIC by design: a Firebase web config only identifies the
+ * project. What anyone can read or write is decided by the Firestore security
+ * rules in firebase/firestore.rules (each signed-in user can read and write
+ * only their own progress document, nothing else).
  *
- * To run fully offline with accounts stored on the device, set both to "".
- * Build-time overrides: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY
- * (used by the automated tests against a local Supabase).
+ * To run fully offline with accounts stored on the device, build with
+ * NEXT_PUBLIC_FIREBASE_API_KEY="" (the automated tests do this).
+ * NEXT_PUBLIC_FIREBASE_EMULATOR="127.0.0.1" points the app at the local
+ * Firebase emulators instead of the real project (used by the cloud tests).
  */
-export const SUPABASE_URL: string = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://gvsbcqvforifbkjyoqfk.supabase.co";
-export const SUPABASE_ANON_KEY: string = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "sb_publishable_JMfGYmS7Der8hK6E3lciEw_wJTJfHvh";
+export const FIREBASE_CONFIG = {
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "AIzaSyA9V0MB88lZ87rAEaz6_YQ_p2vA5_pAgLg",
+  authDomain: "turkish-academy.firebaseapp.com",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "turkish-academy",
+  storageBucket: "turkish-academy.firebasestorage.app",
+  messagingSenderId: "945341552565",
+  appId: "1:945341552565:web:11360081408e709794abfc",
+};
 
-/**
- * Whether the project can send email (custom SMTP with a working password).
- * Controls the "Forgot your password?" link. Turn on once SMTP works
- * (Supabase → Authentication → Emails → SMTP Settings).
- */
-export const EMAIL_SENDING: boolean = (process.env.NEXT_PUBLIC_EMAIL_SENDING ?? "false") === "true";
+export const FIREBASE_EMULATOR: string = process.env.NEXT_PUBLIC_FIREBASE_EMULATOR ?? "";

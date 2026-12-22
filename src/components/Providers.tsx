@@ -1,10 +1,9 @@
 "use client";
 
 import { MotionConfig } from "framer-motion";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { RTL, useT } from "@/i18n";
-import { cloudEnabled, cloudUser, handleAuthRedirect } from "@/lib/cloud";
+import { RTL } from "@/i18n";
+import { cloudEnabled, cloudUser } from "@/lib/cloud";
 import { pullSync, useStore } from "@/lib/store";
 import { Toaster } from "./ui/Toaster";
 
@@ -46,37 +45,15 @@ function DocumentSync() {
   return null;
 }
 
-/** Cloud accounts: finish email links (confirmation, password reset) and pull progress saved on other devices. */
+/** Cloud accounts: check the session and pull progress saved on other devices. */
 function CloudSync() {
   const hydrated = useHydrated();
-  const router = useRouter();
-  const { t } = useT();
   const started = useRef(false);
   useEffect(() => {
     if (!cloudEnabled || !hydrated || started.current) return;
     started.current = true;
     void (async () => {
       const st = useStore.getState();
-      const link = await handleAuthRedirect();
-      if (link?.kind === "reset") {
-        if (link.user) router.replace("/auth?mode=reset");
-        else {
-          st.pushToast({ kind: "info", title: t("auth.linkExpired"), emoji: "⏳" });
-          router.replace("/auth?mode=forgot");
-        }
-        return;
-      }
-      if (link?.kind === "confirm") {
-        if (link.user && (await st.adoptCloudUser(link.user)) === "ok") {
-          st.pushToast({ kind: "info", title: t("auth.emailConfirmed"), emoji: "✅" });
-          const d = useStore.getState();
-          router.replace(d.currentId && d.data[d.currentId]?.profile.onboarded ? "/dashboard" : "/onboarding");
-        } else {
-          st.pushToast({ kind: "info", title: t("auth.emailConfirmedLogin"), emoji: "✅" });
-          router.replace("/auth?mode=login");
-        }
-        return;
-      }
       const id = st.currentId;
       if (!id || !st.accounts[id]?.cloud) return;
       const u = await cloudUser();
@@ -86,7 +63,7 @@ function CloudSync() {
       }
       await pullSync();
     })();
-  }, [hydrated, router, t]);
+  }, [hydrated]);
   return null;
 }
 
