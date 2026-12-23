@@ -16,7 +16,7 @@ export function TreasureBag({ loot, className }: { loot: Loot; className?: strin
         <h2 className="h-display text-xl">{t("treasure.title")}</h2>
       </div>
       {lootCount(loot) === 0 && <p className="mb-3 text-sm text-muted">{t("treasure.empty")}</p>}
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+      <ul className="grid grid-cols-3 gap-2 min-[520px]:grid-cols-5 xl:grid-cols-9">
         {TREASURE_KINDS.map((k) => (
           <li key={k} className="flex flex-col items-center gap-1 rounded-2xl border-2 border-line bg-surface-2 p-2 text-center" title={loc(TREASURE_NAMES[k].name)}>
             <TreasureIcon kind={k} size={34} className={clsx(!loot[k] && "opacity-40 grayscale")} />

@@ -4,8 +4,9 @@
  * every device and grows when a lesson is replayed with a better score.
  *
  * - lesson: simit by accuracy (1–3), plus a glass of çay for a perfect lesson
- * - checkpoint passed: 2 çay + a box of lokum + 3 simit
- * - level final passed: Turkish coffee, a tray of baklava, a nazar bead + 5 simit
+ * - every 3 perfect lessons: a Turkish tea set (çaydanlık and glasses)
+ * - checkpoint passed: 2 çay + a piece of lokum + 3 simit; with 90 %+ also a lokum box
+ * - level final passed: Turkish coffee, a tray of baklava, a nazar bead + 5 simit; with 90 %+ also a Turkish carpet
  */
 import { L } from "@/content/builders";
 import { LESSONS, UNITS } from "@/content/curriculum";
@@ -13,7 +14,7 @@ import type { L10n } from "@/content/types";
 import type { UserData } from "./model";
 import { finalId, LEVELS } from "./progress";
 
-export const TREASURE_KINDS = ["simit", "cay", "lokum", "kahve", "baklava", "nazar"] as const;
+export const TREASURE_KINDS = ["simit", "cay", "lokum", "kahve", "baklava", "nazar", "caySeti", "lokumKutusu", "hali"] as const;
 export type TreasureKind = (typeof TREASURE_KINDS)[number];
 export type Loot = Record<TreasureKind, number>;
 
@@ -24,9 +25,12 @@ export const TREASURE_NAMES: Record<TreasureKind, { tr: string; name: L10n }> = 
   kahve: { tr: "Türk kahvesi", name: L("Turkish coffee", "قهوة تركية", "Türk kahvesi") },
   baklava: { tr: "baklava", name: L("tray of baklava", "صينية بقلاوة", "tepsi baklava") },
   nazar: { tr: "nazar boncuğu", name: L("evil-eye bead", "خرزة العين", "nazar boncuğu") },
+  caySeti: { tr: "çay takımı", name: L("Turkish tea set", "طقم شاي تركي", "çaydanlık ve bardaklarıyla çay takımı") },
+  lokumKutusu: { tr: "lokum kutusu", name: L("box of Turkish delight", "علبة حلقوم", "bir kutu lokum") },
+  hali: { tr: "Türk halısı", name: L("Turkish carpet", "سجادة تركية", "el dokuması Türk halısı") },
 };
 
-export const emptyLoot = (): Loot => ({ simit: 0, cay: 0, lokum: 0, kahve: 0, baklava: 0, nazar: 0 });
+export const emptyLoot = (): Loot => ({ simit: 0, cay: 0, lokum: 0, kahve: 0, baklava: 0, nazar: 0, caySeti: 0, lokumKutusu: 0, hali: 0 });
 
 export function lessonLoot(best: number, perfect?: boolean): Loot {
   const l = emptyLoot();
@@ -34,8 +38,10 @@ export function lessonLoot(best: number, perfect?: boolean): Loot {
   if (perfect) l.cay = 1;
   return l;
 }
-export const checkpointLoot = (): Loot => ({ ...emptyLoot(), simit: 3, cay: 2, lokum: 1 });
-export const finalLoot = (): Loot => ({ ...emptyLoot(), simit: 5, kahve: 1, baklava: 1, nazar: 1 });
+export const checkpointLoot = (best = 0): Loot => ({ ...emptyLoot(), simit: 3, cay: 2, lokum: 1, lokumKutusu: best >= 0.9 ? 1 : 0 });
+export const finalLoot = (best = 0): Loot => ({ ...emptyLoot(), simit: 5, kahve: 1, baklava: 1, nazar: 1, hali: best >= 0.9 ? 1 : 0 });
+/** Perfect lessons needed for one tea set. */
+export const PERFECTS_PER_SET = 3;
 
 const CHECKPOINTS = new Set(UNITS.map((u) => u.checkpoint));
 const FINALS = new Set(LEVELS.map(finalId));
@@ -49,8 +55,8 @@ export function stopLoot(d: UserData, id: string): Loot {
   const lp = d.lessons[id];
   if (lp?.completed) return lessonLoot(lp.best, lp.perfect);
   if (d.tests[id]?.passed) {
-    if (CHECKPOINTS.has(id)) return checkpointLoot();
-    if (FINALS.has(id)) return finalLoot();
+    if (CHECKPOINTS.has(id)) return checkpointLoot(d.tests[id].best);
+    if (FINALS.has(id)) return finalLoot(d.tests[id].best);
   }
   return emptyLoot();
 }
@@ -60,6 +66,8 @@ export function treasureOf(d: UserData): Loot {
   const total = emptyLoot();
   for (const l of LESSONS) if (d.lessons[l.id]?.completed) add(total, stopLoot(d, l.id));
   for (const id of [...CHECKPOINTS, ...FINALS]) if (d.tests[id]?.passed) add(total, stopLoot(d, id));
+  const perfects = LESSONS.filter((l) => d.lessons[l.id]?.completed && d.lessons[l.id]?.perfect).length;
+  total.caySeti = Math.floor(perfects / PERFECTS_PER_SET);
   return total;
 }
 

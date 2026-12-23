@@ -78,4 +78,48 @@ export const TREASURE_ART: Record<TreasureKind, React.ReactNode> = {
       <circle cx="14" cy="12" r="2.4" fill="#fff" opacity="0.6" />
     </g>
   ),
+  caySeti: (
+    <g>
+      <ellipse cx="20" cy="35.5" rx="18" ry="3.2" fill="#c9a227" stroke="#7a5a10" strokeWidth="1.1" />
+      {/* çaydanlık: big water pot with the small tea pot on top */}
+      <path d="M6 33 C4 25 7 19 14 19 C21 19 24 25 22 33 Z" fill="#d8dde3" stroke="#6e7a86" strokeWidth="1.2" />
+      <path d="M22 26 L27 21" stroke="#6e7a86" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M8 19 C7 13 9 10 14 10 C19 10 21 13 20 19 Z" fill="#c92a3a" stroke="#7d1020" strokeWidth="1.1" />
+      <path d="M20 14 L24 11" stroke="#7d1020" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="14" cy="8.6" r="1.6" fill="#7d1020" />
+      <path d="M9 24 h10" stroke="#fff" strokeWidth="1" opacity="0.7" />
+      {/* two tulip glasses */}
+      {[29, 35].map((x) => (
+        <g key={x}>
+          <path d={`M${x - 3} 23 H${x + 3} C${x + 3} 26 ${x + 1} 27 ${x + 1} 29 C${x + 1} 31 ${x + 3} 32 ${x + 2.6} 34 H${x - 2.6} C${x - 3} 32 ${x - 1} 31 ${x - 1} 29 C${x - 1} 27 ${x - 3} 26 ${x - 3} 23 Z`} fill="#b8321a" stroke="#7c8a99" strokeWidth="0.8" />
+        </g>
+      ))}
+    </g>
+  ),
+  lokumKutusu: (
+    <g>
+      <path d="M4 14 L20 8 L36 14 L20 20 Z" fill="#f6c6d6" stroke="#8a2d52" strokeWidth="1.1" />
+      <path d="M4 14 V30 L20 37 V20 Z" fill="#c2306a" stroke="#8a2d52" strokeWidth="1.1" />
+      <path d="M20 20 L36 14 V30 L20 37 Z" fill="#9c1f52" stroke="#8a2d52" strokeWidth="1.1" />
+      <path d="M8 20 l4 1.8 M8 25 l4 1.8 M26 22 l4 -1.8 M26 27 l4 -1.8" stroke="#f0b429" strokeWidth="1.3" strokeLinecap="round" />
+      {[[11, 13, "#ffd1df"], [17, 11, "#e8ffd9"], [23, 13, "#fff3c4"], [17, 15.5, "#ffd1df"], [23, 9.5, "#ffd1df"], [29, 12, "#e8ffd9"]].map(([x, y, c], i) => (
+        <path key={i} d={`M${x as number - 3} ${y} l3 -1.4 l3 1.4 l-3 1.4 Z`} fill={c as string} stroke="#c9a7b4" strokeWidth="0.5" />
+      ))}
+      <path d="M4 14 L20 8 L36 14" fill="none" stroke="#f0b429" strokeWidth="1.2" />
+    </g>
+  ),
+  hali: (
+    <g>
+      <path d="M8 4 v-2 M12 4 v-2 M16 4 v-2 M20 4 v-2 M24 4 v-2 M28 4 v-2 M32 4 v-2 M8 36 v2 M12 36 v2 M16 36 v2 M20 36 v2 M24 36 v2 M28 36 v2 M32 36 v2" stroke="#e9dcc0" strokeWidth="1" />
+      <rect x="6" y="4" width="28" height="32" rx="1.5" fill="#1f3f8a" />
+      <rect x="9" y="7" width="22" height="26" fill="#b3221f" />
+      <path d="M20 10 L28 20 L20 30 L12 20 Z" fill="#1f3f8a" stroke="#f0b429" strokeWidth="1.1" />
+      <path d="M20 15 L24 20 L20 25 L16 20 Z" fill="#f0b429" />
+      <circle cx="20" cy="20" r="1.5" fill="#b3221f" />
+      {[[11.5, 9.5], [28.5, 9.5], [11.5, 30.5], [28.5, 30.5]].map(([x, y], i) => (
+        <path key={i} d={`M${x} ${y - 2} l2 2 l-2 2 l-2 -2 Z`} fill="#f0b429" />
+      ))}
+      <path d="M7.5 6 h25 M7.5 34 h25" stroke="#f0b429" strokeWidth="0.8" strokeDasharray="1.5 1.5" />
+    </g>
+  ),
 };

@@ -247,7 +247,7 @@ export const en = {
   treasure: {
     title: "Treasure bag", found: "Treasure found!", simit: "Simit",
     empty: "Finish lessons to fill your bag with simit and çay.",
-    how: "Every lesson gives simit (more for better scores), a perfect lesson adds a glass of çay, checkpoints add lokum, and each level’s final adds Turkish coffee, baklava and a nazar bead.",
+    how: "Every lesson gives simit (more for better scores), a perfect lesson adds a glass of çay and every 3 perfect lessons a whole tea set. Checkpoints add lokum (a full lokum box at 90%+), and each level’s final adds Turkish coffee, baklava and a nazar bead (and a Turkish carpet at 90%+).",
   },
   celebrate: { unitUnlocked: "New destination unlocked: {name}", levelComplete: "{level} complete!", goal: "Daily goal reached!" },
   notFound: { title: "Page not found", body: "This page doesn’t exist.", home: "Go home" },
