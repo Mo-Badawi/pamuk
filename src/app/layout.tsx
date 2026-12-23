@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description:
     "An immersive Turkish course for Arabic and English speakers: real A1 lessons, native-language grammar explanations, audio on every word, spaced repetition and real-life conversations.",
   keywords: ["learn Turkish", "Turkish course", "تعلم اللغة التركية", "Türkçe öğren", "Turkish for Arabic speakers", "A1 Turkish"],
+  applicationName: "Turkish Academy",
+  appleWebApp: { capable: true, title: "Turkish Academy", statusBarStyle: "default" },
   openGraph: { title: "Turkish Academy", description: "Learn Turkish from zero with interactive lessons, audio and real-life scenarios.", type: "website" },
 };
 

@@ -204,6 +204,7 @@ export function Pamuk({
   title,
   sound,
   interactive = true,
+  still = false,
 }: {
   mood?: PamukMood;
   size?: number;
@@ -213,12 +214,14 @@ export function Pamuk({
   sound?: boolean;
   /** Tap or click Pamuk for a meow; pet five times for a purr. */
   interactive?: boolean;
+  /** No animation at all (logos, icons). */
+  still?: boolean;
 }) {
   const id = useId().replace(/:/g, "");
   // Decided after mount, so server and client render the same markup.
   const prefersReduced = useReducedMotion();
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => setReduce(!!prefersReduced), [prefersReduced]);
+  const [reduce, setReduce] = useState(still);
+  useEffect(() => setReduce(!!prefersReduced || still), [prefersReduced, still]);
   const [tapMood, setTapMood] = useState<PamukMood | null>(null);
   const [jump, setJump] = useState(0);
   const [hearts, setHearts] = useState<{ k: number; x: number; c: string }[]>([]);

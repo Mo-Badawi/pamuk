@@ -1,6 +1,6 @@
 // Builds dist/turkish-academy.html: one file with all CSS and JS inlined.
 import { execSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
@@ -36,11 +36,21 @@ const boot = `(function(){try{var s=JSON.parse(localStorage.getItem('turkish-aca
 
 const icon = Buffer.from(readFileSync(resolve(root, "src/app/icon.svg"))).toString("base64");
 
+// Home-screen app icons + manifest, served next to the HTML file.
+const manifest = {"name": "Turkish Academy", "short_name": "Turkish Academy", "description": "Learn Turkish from A0 to C2 with an Arabic, English or Turkish interface.", "display": "standalone", "orientation": "portrait", "background_color": "#fbf7f0", "theme_color": "#0a7f87", "lang": "en", "categories": ["education"], "start_url": "./", "scope": "./", "id": "./", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]};
+
 const html = `<!doctype html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${icon}">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="Turkish Academy">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turkish Academy">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turkish Academy</title>
 <meta name="description" content="Learn Turkish from A0 to C2 with an Arabic, English or Turkish interface.">
@@ -59,4 +69,6 @@ const html = `<!doctype html>
 </html>
 `;
 writeFileSync(resolve(root, "dist/turkish-academy.html"), html);
+writeFileSync(resolve(root, "dist/manifest.webmanifest"), JSON.stringify(manifest, null, 2));
+cpSync(resolve(root, "public/icons"), resolve(root, "dist/icons"), { recursive: true });
 console.log(`dist/turkish-academy.html  ${(html.length / 1024).toFixed(0)} KB`);

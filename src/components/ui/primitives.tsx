@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { PamukHead } from "./Pamuk";
+import { Pamuk } from "./Pamuk";
 import { motion } from "framer-motion";
 import { Languages, Moon, Snail, Sun, SunMoon, Volume2 } from "lucide-react";
 import { Fragment, useId, useState } from "react";
@@ -153,7 +153,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   const { t } = useT();
   return (
     <span className="inline-flex items-center gap-2.5">
-      <PamukHead className="h-10 w-12 shrink-0 drop-shadow-sm" />
+      <Pamuk mood="wave" size={40} still interactive={false} className="-my-1" />
       {!compact && <span className="font-display text-lg font-semibold tracking-tight">{t("app.name")}</span>}
     </span>
   );
