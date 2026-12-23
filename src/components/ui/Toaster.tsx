@@ -7,24 +7,23 @@ import { useT } from "@/i18n";
 import { pamukSay } from "@/lib/pamuk-voice";
 import { sfxShimmer } from "@/lib/sfx";
 import { chime } from "@/lib/speech";
-import { useStore, useUser } from "@/lib/store";
+import { useStore } from "@/lib/store";
 
 export function Toaster() {
   const toasts = useStore((s) => s.toasts);
   const dismiss = useStore((s) => s.dismissToast);
-  const user = useUser();
   const { t, loc } = useT();
 
   // Chime once per new celebratory toast.
   const latestId = toasts[toasts.length - 1]?.id;
   useEffect(() => {
     const latest = toasts[toasts.length - 1];
-    if (!latest || !user?.settings.sfx) return;
+    if (!latest) return;
+    // Each sound checks its own setting (effects / Pamuk's voice).
     if (latest.kind === "achievement") {
       sfxShimmer();
       pamukSay("achievement", { delay: 0.35 });
-    }
-    else if (latest.kind === "goal") chime("level");
+    } else if (latest.kind === "goal") chime("level");
   }, [latestId]);
 
   // Each toast expires on its own timer, so a burst of toasts clears together instead of one by one.

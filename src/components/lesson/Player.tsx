@@ -118,14 +118,13 @@ export function Player({
     // Only first tries build a combo; a mistake resets it.
     const next = correct && attempt === 0 && item.recycled === 0 ? combo + 1 : correct ? combo : 0;
     setCombo(next);
+    const milestone = correct && next !== combo && (next === 3 || next === 5 || next % 5 === 0);
     if (user?.settings.sfx) {
       chime(correct ? "good" : "bad");
-      if (!correct) pamukSay("wrong", { delay: 0.35 });
-      else if (next !== combo && (next === 3 || next === 5 || next % 5 === 0)) {
-        sfxCombo(next);
-        pamukSay("combo", { delay: 0.45 });
-      } else pamukSay("correct", { delay: 0.3 });
+      if (milestone) sfxCombo(next);
     }
+    // Pamuk has his own switch (Settings → Sounds) and is checked inside pamukSay.
+    pamukSay(!correct ? "wrong" : milestone ? "combo" : "correct", { delay: 0.3 });
     setInfo(inf);
     setStatus(correct ? "correct" : "wrong");
   }
@@ -168,7 +167,14 @@ export function Player({
   // Enter = continue on teaching steps.
   useEffect(() => {
     if (!item || item.step.kind === "exercise") return;
-    const onKey = (e: KeyboardEvent) => e.key === "Enter" && advance();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.repeat) return;
+      // A focused button, link or field already handles Enter itself;
+      // advancing here too would skip a step.
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("button, a, input, textarea, select, [role=button]")) return;
+      advance();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [item, advance]);
@@ -183,7 +189,7 @@ export function Player({
       <header className="sticky top-0 z-30 border-b border-line/60 bg-bg/95 backdrop-blur">
         <div className="tile-band" aria-hidden />
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-3">
-          <button type="button" onClick={exit} className="grid h-10 w-10 place-items-center rounded-xl text-muted transition hover:bg-surface-2" aria-label={t("lesson.quit")}>
+          <button type="button" onClick={exit} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-2" aria-label={t("lesson.quit")}>
             <X size={22} />
           </button>
           <ProgressBar value={(idx + (status !== "idle" ? 1 : 0)) / total} className="h-4" tone="good" />

@@ -130,6 +130,16 @@ export function useInputRef() {
   return useRef<HTMLInputElement>(null);
 }
 
+/**
+ * A focused button inside the exercise (play audio, Check…) handles Enter itself.
+ * Anything else — an option, or a button left focused from an earlier step
+ * such as "Continue" — lets Enter check the answer.
+ */
+function ownButton(target: EventTarget | null) {
+  const el = target as HTMLElement | null;
+  return !!el && el.tagName === "BUTTON" && el.dataset.opt === undefined && !!el.closest("[data-ex]");
+}
+
 /** Desktop shortcuts for single-choice exercises: 1–9 pick an option, Enter checks. */
 export function useChoiceKeys(order: number[], sel: number | null, setSel: (i: number) => void, check: () => void, enabled: boolean) {
   useEffect(() => {
@@ -141,7 +151,7 @@ export function useChoiceKeys(order: number[], sel: number | null, setSel: (i: n
       if (n >= 1 && n <= order.length) {
         e.preventDefault();
         setSel(order[n - 1]);
-      } else if (e.key === "Enter" && sel !== null && (tag !== "BUTTON" || (e.target as HTMLElement).dataset.opt !== undefined)) {
+      } else if (e.key === "Enter" && sel !== null && !ownButton(e.target)) {
         e.preventDefault();
         check();
       }

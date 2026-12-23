@@ -75,7 +75,15 @@ export interface UserData {
     onboarded: boolean;
     startedAt: number;
   };
-  settings: { ttsRate: number; voiceURI?: string; sfx: boolean };
+  settings: {
+    ttsRate: number;
+    voiceURI?: string;
+    sfx: boolean;
+    /** Pamuk speaks Turkish phrases (default on). */
+    pamuk?: boolean;
+    /** Volume of sound effects and Pamuk, 0–1 (default 1). */
+    volume?: number;
+  };
   xp: number;
   days: Record<string, DayStat>;
   streak: { current: number; longest: number; last?: string };

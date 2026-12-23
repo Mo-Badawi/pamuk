@@ -28,6 +28,7 @@ import {
   wordsLearned,
 } from "@/lib/progress";
 import { useStore, useUser } from "@/lib/store";
+import { greetingPhrase } from "@/lib/pamuk-voice";
 import { Pamuk } from "@/components/ui/Pamuk";
 
 function WeekChart() {
@@ -81,9 +82,10 @@ export default function Dashboard() {
   const user = useUser()!;
   const { t, loc, num, pct, locale } = useT();
   const claim = useStore((s) => s.claimChallenge);
-  const hour = new Date().getHours();
-  const greet = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-  const greetTr = { morning: "Günaydın", afternoon: "İyi günler", evening: "İyi akşamlar" }[greet];
+  // Same clock as Pamuk's spoken greeting (morning / afternoon / evening / night).
+  const greeting = greetingPhrase();
+  const greetTr = greeting.tr.replace(/!$/, "");
+  const greetMeaning = (locale === "ar" ? greeting.ar : greeting.en).replace(/[!！]$/, "");
   const step = nextStep(user);
   const progress = overallProgress(user);
   const level = currentLevel(user);
@@ -111,7 +113,7 @@ export default function Dashboard() {
         <Pamuk mood="wave" size={84} greet className="shrink-0" />
         <div className="min-w-0">
         <h1 className="h-display flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl sm:text-4xl">
-          <span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">
             <Tr>{greetTr}</Tr>
             {locale === "ar" ? "، " : ", "}
             <bdi>{user.profile.name}</bdi>!
@@ -121,7 +123,7 @@ export default function Dashboard() {
         <p className="mt-1 text-muted">
           {locale !== "tr" && (
             <span className="me-2 rounded-md bg-surface-2 px-1.5 py-0.5 text-sm">
-              <Tr className="font-semibold">{greetTr}</Tr> = {t(`dashboard.${greet}`)}
+              <Tr className="font-semibold">{greetTr}</Tr> = {greetMeaning}
             </span>
           )}
           {t("dashboard.subtitle")}
@@ -301,7 +303,7 @@ export default function Dashboard() {
           </div>
 
           <div className="card p-5">
-            <SectionTitle action={<Link href="/learn" className="text-sm font-semibold text-brand">{t("nav.learn")}</Link>}>{t("dashboard.upcoming")}</SectionTitle>
+            <SectionTitle action={<Link href="/learn" className="-my-2 -me-2 inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-semibold text-brand hover:bg-brand-soft">{t("nav.learn")}</Link>}>{t("dashboard.upcoming")}</SectionTitle>
             <div className="space-y-2">
               {upcoming.map((l) => {
                 const unlocked = lessonUnlocked(user, l);

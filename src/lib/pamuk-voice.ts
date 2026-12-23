@@ -1,14 +1,14 @@
 "use client";
-import { sfxEnabled } from "./sfx";
+import { unlockAudio } from "./sfx";
 import { ttsSupported, turkishVoices } from "./speech";
 
 /**
  * Pamuk talks in Turkish: short, natural phrases spoken with the device's
  * Turkish voice, a little higher and brighter than normal speech.
  *
- * Without a Turkish voice Pamuk stays quiet (another language's voice would
- * mispronounce the Turkish); the speech bubble still shows the words.
- * Follows the "Sound effects" setting.
+ * Without a listed Turkish voice the device's own voice for tr-TR is used,
+ * like the lesson audio; the speech bubble always shows the words.
+ * Has its own on/off switch and volume in Settings → Sounds.
  */
 export type Phrase = { tr: string; en: string; ar: string };
 export type PamukLine = "correct" | "wrong" | "combo" | "pass" | "retry" | "hello" | "pet" | "achievement";
@@ -86,63 +86,107 @@ export function pickLine(kind: PamukLine): Phrase {
 }
 
 let voiceURI: string | undefined;
+let enabled = true;
+let volume = 1;
+
 /** Use the learner's chosen Turkish voice. */
 export function setPamukVoice(uri?: string) {
   voiceURI = uri;
 }
+/** Pamuk's voice on or off (Settings → Sounds). */
+export function setPamukEnabled(on: boolean) {
+  enabled = on;
+  if (!on && typeof window !== "undefined" && mine > 0 && ttsSupported()) window.speechSynthesis.cancel();
+}
+export const pamukEnabled = () => enabled;
+export function setPamukVolume(v: number) {
+  volume = Math.max(0, Math.min(1, v));
+}
 
-let talking = false;
+/** The Turkish voice Pamuk will use, or undefined (the device then picks one for tr-TR). */
+export function pamukVoiceChoice(): SpeechSynthesisVoice | undefined {
+  const voices = turkishVoices();
+  return voices.find((v) => v.voiceURI === voiceURI) ?? voices.find((v) => /google|natural|neural|premium|enhanced|siri/i.test(v.name)) ?? voices[0];
+}
+
+// Utterances are kept referenced until they end: some browsers garbage-collect
+// them mid-sentence and never fire "end" otherwise.
+const live = new Set<SpeechSynthesisUtterance>();
+let mine = 0;
 let waiting: (() => void) | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let unlocked = false;
 
 /** Browsers only allow speech after the person has interacted with the page. */
 function hasActivation() {
+  if (unlocked) return true;
   const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
-  return !ua || ua.hasBeenActive;
+  return ua ? ua.hasBeenActive : false;
 }
 
-function onFirstGesture() {
-  window.removeEventListener("pointerdown", onFirstGesture, true);
-  window.removeEventListener("keydown", onFirstGesture, true);
+/**
+ * The first touch, click or key press anywhere: unlock speech (iOS needs a
+ * speak() call inside a gesture) and audio, then say anything that was waiting.
+ */
+function onGesture() {
+  if (unlocked) return;
+  unlocked = true;
+  ["pointerdown", "touchend", "keydown", "click"].forEach((ev) => window.removeEventListener(ev, onGesture, true));
+  unlockAudio();
+  if (ttsSupported()) {
+    try {
+      const u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    } catch {
+      /* ignore */
+    }
+  }
   const run = waiting;
   waiting = null;
   run?.();
 }
 
-/** Say a phrase out loud. */
-export function pamukSpeak(p: Phrase, { delay = 0 }: { delay?: number } = {}) {
-  if (typeof window === "undefined" || !sfxEnabled() || !ttsSupported()) return;
-  const run = () => {
-    if (!sfxEnabled()) return;
-    const voices = turkishVoices();
-    if (!voices.length) return;
-    const synth = window.speechSynthesis;
-    // Never talk over the lesson's own audio. If Pamuk is mid-sentence, his
-    // next line waits its turn (at most one waiting line).
-    if (synth.speaking || synth.pending) {
-      if (!talking || synth.pending) return;
-    }
-    const u = new SpeechSynthesisUtterance(p.tr);
-    u.lang = "tr-TR";
-    u.pitch = 1.45;
-    u.rate = 1;
-    u.volume = 1;
-    u.voice = voices.find((v) => v.voiceURI === voiceURI) ?? voices.find((v) => /google|natural|neural|premium|enhanced/i.test(v.name)) ?? voices[0];
-    u.onend = u.onerror = () => {
-      talking = synth.speaking || synth.pending;
-    };
-    talking = true;
-    synth.speak(u);
+if (typeof window !== "undefined") {
+  ["pointerdown", "touchend", "keydown", "click"].forEach((ev) => window.addEventListener(ev, onGesture, { capture: true, passive: true }));
+}
+
+/** Say a phrase out loud now (used by the Settings test button too). */
+function talk(p: Phrase) {
+  if (!enabled || !ttsSupported()) return;
+  // One line speaking and one waiting at most, so rapid taps don't pile up.
+  if (mine > 1) return;
+  const synth = window.speechSynthesis;
+  const u = new SpeechSynthesisUtterance(p.tr);
+  u.lang = "tr-TR";
+  u.pitch = 1.4;
+  u.rate = 0.95;
+  u.volume = volume;
+  const v = pamukVoiceChoice();
+  if (v) u.voice = v;
+  mine++;
+  live.add(u);
+  const done = () => {
+    if (live.delete(u)) mine = Math.max(0, mine - 1);
   };
+  u.onend = done;
+  u.onerror = done;
+  // Safety net: some Android builds never report the end.
+  setTimeout(done, 9000);
+  // Chrome on Android can leave the queue paused after the app was in the background.
+  if (synth.paused) synth.resume();
+  // If the lesson is saying a word, Pamuk's line simply queues after it.
+  synth.speak(u);
+}
+
+/** Say a phrase out loud, optionally after a short delay. */
+export function pamukSpeak(p: Phrase, { delay = 0 }: { delay?: number } = {}) {
+  if (typeof window === "undefined" || !enabled || !ttsSupported()) return;
   clearTimeout(timer);
-  const go = () => (delay ? (timer = setTimeout(run, delay * 1000)) : run());
+  const go = () => (delay ? (timer = setTimeout(() => talk(p), delay * 1000)) : talk(p));
   if (hasActivation()) go();
-  else {
-    // Wait for the first tap or key press, then say it.
-    waiting = go;
-    window.addEventListener("pointerdown", onFirstGesture, true);
-    window.addEventListener("keydown", onFirstGesture, true);
-  }
+  // Before the first touch the browser would refuse; say it on that touch.
+  else waiting = () => talk(p);
 }
 
 /** Pick a phrase of this kind, say it, and return it (for a speech bubble). */

@@ -293,9 +293,9 @@ export default function VocabularyPage() {
           </div>
         </aside>
 
-        <div>
-          <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-            <label className="relative flex-1">
+        <div className="min-w-0">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <label className="relative min-w-0 sm:min-w-[14rem] sm:flex-1">
               <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted" />
               <input className="input ps-9" placeholder={t("vocab.search")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("vocab.search")} />
             </label>

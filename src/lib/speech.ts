@@ -27,9 +27,12 @@ function loadVoices() {
 if (typeof window !== "undefined" && ttsSupported()) {
   loadVoices();
   window.speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
+  // Safari never fires "voiceschanged" and fills the list a moment after load.
+  [300, 1200, 3000].forEach((ms) => setTimeout(() => !cachedVoices.length && loadVoices(), ms));
 }
 
 export function turkishVoices(): SpeechSynthesisVoice[] {
+  if (!cachedVoices.length && ttsSupported()) cachedVoices = window.speechSynthesis.getVoices();
   return cachedVoices.filter((v) => v.lang?.toLowerCase().replace("_", "-").startsWith("tr"));
 }
 

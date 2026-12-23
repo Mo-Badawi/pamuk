@@ -12,8 +12,38 @@ let master: GainNode | null = null;
 let enabled = true;
 let noise: AudioBuffer | null = null;
 
+let volume = 1;
+
 export function setSfxEnabled(on: boolean) {
   enabled = on;
+}
+
+/** Overall loudness of sound effects (0–1). */
+export function setSfxVolume(v: number) {
+  volume = Math.max(0, Math.min(1, v));
+  if (master) master.gain.value = 0.9 * volume;
+}
+
+/**
+ * Phones only start audio inside a tap. Called on the first touch anywhere:
+ * creates the audio engine and plays a silent sound so later effects work.
+ */
+export function unlockAudio() {
+  if (typeof window === "undefined") return;
+  const was = enabled;
+  enabled = true;
+  const c = audio();
+  enabled = was;
+  if (!c) return;
+  try {
+    const b = c.createBuffer(1, 1, 22050);
+    const src = c.createBufferSource();
+    src.buffer = b;
+    src.connect(c.destination);
+    src.start(0);
+  } catch {
+    /* ignore */
+  }
 }
 
 export const sfxEnabled = () => enabled;
@@ -30,7 +60,7 @@ function audio(): AudioContext | null {
       comp.threshold.value = -18;
       comp.ratio.value = 4;
       master = ctx.createGain();
-      master.gain.value = 0.9;
+      master.gain.value = 0.9 * volume;
       master.connect(comp).connect(ctx.destination);
     }
     if (ctx.state === "suspended") void ctx.resume();

@@ -1,11 +1,11 @@
 "use client";
 
-import { setPamukVoice } from "@/lib/pamuk-voice";
+import { setPamukEnabled, setPamukVoice, setPamukVolume } from "@/lib/pamuk-voice";
 import { MotionConfig } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { RTL } from "@/i18n";
 import { cloudEnabled, cloudUser } from "@/lib/cloud";
-import { setSfxEnabled } from "@/lib/sfx";
+import { setSfxEnabled, setSfxVolume } from "@/lib/sfx";
 import { pullSync, useStore, useUser } from "@/lib/store";
 import { Toaster } from "./ui/Toaster";
 
@@ -26,6 +26,13 @@ function DocumentSync() {
   const hydrated = useHydrated();
   useEffect(() => {
     void useStore.persist.rehydrate();
+    // Another tab saved: reload from storage, so this tab never writes stale
+    // data over progress made there.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === useStore.persist.getOptions().name) void useStore.persist.rehydrate();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
   useEffect(() => {
     if (!hydrated) return; // keep the attributes set by the boot script until saved prefs are loaded
@@ -52,8 +59,15 @@ function SfxSync() {
   const user = useUser();
   const on = user?.settings.sfx ?? true;
   const voice = user?.settings.voiceURI;
+  const pamuk = user?.settings.pamuk ?? true;
+  const volume = user?.settings.volume ?? 1;
   useEffect(() => setSfxEnabled(on), [on]);
   useEffect(() => setPamukVoice(voice), [voice]);
+  useEffect(() => setPamukEnabled(pamuk), [pamuk]);
+  useEffect(() => {
+    setSfxVolume(volume);
+    setPamukVolume(volume);
+  }, [volume]);
   return null;
 }
 

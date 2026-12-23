@@ -232,8 +232,8 @@ export const en = {
   achievements: { title: "Achievements", subtitle: "Milestones on your journey to fluency.", unlocked: "Unlocked {date}", progress: "{a} / {b}", count: "{a} of {b} unlocked", newBadge: "Achievement unlocked!" },
   settings: {
     title: "Profile & Settings", profile: "Profile", name: "Name", native: "Native language", uiLang: "Interface language", theme: "Appearance",
-    goal: "Daily goal (XP)", audio: "Audio", ttsRate: "Speech speed", voice: "Turkish voice", voiceAuto: "Automatic (best available)", noVoices: "No Turkish voices found on this device.",
-    sfx: "Sound effects & Pamuk’s voice", test: "Test voice", data: "Your data", export: "Export my progress (JSON)", reset: "Reset all progress",
+    goal: "Daily goal (XP)", audio: "Sounds & audio", ttsRate: "Speech speed", voice: "Turkish voice", voiceAuto: "Automatic (best available)", noVoices: "No Turkish voices found on this device.",
+    sfx: "Sound effects", sfxHint: "Chimes for right and wrong answers, streaks and rewards.", pamuk: "Pamuk’s voice", pamukHint: "Pamuk speaks Turkish: praise when you’re right, encouragement, greetings.", volume: "Volume", testPamuk: "Hear Pamuk", pamukUses: "Voice: {voice}", pamukDefault: "No Turkish voice is listed on this device, so its default voice will try to speak Turkish.", iosHint: "On iPhone, turn off silent mode (the switch on the side) to hear sound effects.", on: "On", off: "Off", test: "Test voice", data: "Your data", export: "Export my progress (JSON)", reset: "Reset all progress",
     resetConfirm: "This permanently deletes your progress, words and achievements on this device. Continue?", resetDone: "Progress reset.",
     account: "Account", guestAccount: "Guest profile (this device)", localAccount: "Local account (this device)", memberSince: "Learning since {date}",
     saved: "Saved", motion: "Animations follow your system’s reduced-motion setting.",

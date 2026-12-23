@@ -94,7 +94,7 @@ export default function LessonPage() {
           {result.passed && <Confetti />}
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }} className="text-center">
             <div className="mx-auto w-fit">
-              <Pamuk mood={result.passed ? "cheer" : "think"} size={150} sound={!!user.settings.sfx} />
+              <Pamuk mood={result.passed ? "cheer" : "think"} size={150} sound />
             </div>
             <h1 className="h-display mt-4 text-3xl sm:text-4xl">{result.passed ? t("lesson.completeTitle") : t("lesson.almost")}</h1>
             <p className="mt-1 text-muted">

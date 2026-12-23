@@ -9,16 +9,21 @@ import { VoiceNotice } from "@/components/ui/VoiceNotice";
 import type { Locale, NativeLanguage } from "@/content/types";
 import { useT } from "@/i18n";
 import type { ThemePref } from "@/lib/model";
-import { speak, useTurkishVoices } from "@/lib/speech";
+import { chime, speak, useTurkishVoices } from "@/lib/speech";
+import { type Phrase, pamukSpeak, pickLine, setPamukEnabled } from "@/lib/pamuk-voice";
+import { Pamuk } from "@/components/ui/Pamuk";
 import { cloudEnabled } from "@/lib/cloud";
 import { useAccount, useStore, useUser } from "@/lib/store";
 
-function Row({ label, children, htmlFor }: { label: string; children: React.ReactNode; htmlFor?: string }) {
+function Row({ label, children, htmlFor, hint }: { label: string; children: React.ReactNode; htmlFor?: string; hint?: string }) {
   return (
-    <div className="flex flex-col gap-2 border-b border-line py-4 last:border-0 sm:flex-row sm:items-center sm:justify-between">
-      <label htmlFor={htmlFor} className="font-semibold">
-        {label}
-      </label>
+    <div className="flex flex-col gap-2 border-b border-line py-4 last:border-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <div className="min-w-0">
+        <label htmlFor={htmlFor} className="font-semibold">
+          {label}
+        </label>
+        {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
+      </div>
       <div className="sm:w-72">{children}</div>
     </div>
   );
@@ -40,7 +45,7 @@ export default function SettingsPage() {
   const user = useUser()!;
   const account = useAccount();
   const router = useRouter();
-  const { t, date } = useT();
+  const { t, date, pct, locale } = useT();
   const prefs = useStore((s) => s.prefs);
   const setLocale = useStore((s) => s.setLocale);
   const setTheme = useStore((s) => s.setTheme);
@@ -53,9 +58,10 @@ export default function SettingsPage() {
   const pushToast = useStore((s) => s.pushToast);
   const { voices, supported } = useTurkishVoices();
   const [name, setName] = useState(user.profile.name);
+  const [heard, setHeard] = useState<Phrase | null>(null);
 
   function exportData() {
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), app: "turkish-academy", version: 1, data: user }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), app: "pamuk", version: 1, data: user }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -158,7 +164,7 @@ export default function SettingsPage() {
                 d.settings.ttsRate = Number(e.target.value);
               })
             }
-            className="w-full accent-[rgb(var(--brand))]"
+            className="h-8 w-full cursor-pointer accent-[rgb(var(--brand))]"
           />
         </Row>
         <Row label={t("settings.voice")} htmlFor="voice">
@@ -189,20 +195,83 @@ export default function SettingsPage() {
             <Play size={16} /> Merhaba! Türkçe öğreniyorum.
           </button>
         </Row>
-        <Row label={t("settings.sfx")}>
+        <Row label={t("settings.sfx")} hint={t("settings.sfxHint")}>
           <Segmented<"on" | "off">
             value={user.settings.sfx ? "on" : "off"}
             options={[
-              { v: "on", label: "✓" },
-              { v: "off", label: "✕" },
+              { v: "on", label: t("settings.on") },
+              { v: "off", label: t("settings.off") },
             ]}
-            onChange={(v) =>
+            onChange={(v) => {
               update((d) => {
                 d.settings.sfx = v === "on";
-              })
-            }
+              });
+              if (v === "on") setTimeout(() => chime("good"), 50);
+            }}
           />
         </Row>
+        <Row label={t("settings.pamuk")} hint={t("settings.pamukHint")}>
+          <Segmented<"on" | "off">
+            value={(user.settings.pamuk ?? true) ? "on" : "off"}
+            options={[
+              { v: "on", label: t("settings.on") },
+              { v: "off", label: t("settings.off") },
+            ]}
+            onChange={(v) => {
+              update((d) => {
+                d.settings.pamuk = v === "on";
+              });
+              if (v === "on") {
+                setPamukEnabled(true);
+                pamukSpeak(pickLine("hello"));
+              }
+            }}
+          />
+        </Row>
+        <Row label={`${t("settings.volume")} (${pct(user.settings.volume ?? 1)})`} htmlFor="volume">
+          <input
+            id="volume"
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={user.settings.volume ?? 1}
+            onChange={(e) =>
+              update((d) => {
+                d.settings.volume = Number(e.target.value);
+              })
+            }
+            className="h-8 w-full cursor-pointer accent-[rgb(var(--brand))]"
+          />
+        </Row>
+        <Row label={t("settings.testPamuk")}>
+          <div className="space-y-2">
+            <button
+              type="button"
+              data-test-pamuk
+              className="btn-soft flex w-full items-center gap-2"
+              disabled={!(user.settings.pamuk ?? true)}
+              onClick={() => {
+                const p = pickLine("correct");
+                setHeard(p);
+                pamukSpeak(p);
+              }}
+            >
+              <Pamuk mood="cheer" size={34} interactive={false} still />
+              <span className="flex-1 text-start">
+                <span lang="tr" className="font-bold">
+                  {heard ? heard.tr : "Aferin!"}
+                </span>{" "}
+                <span className="text-sm text-muted">{heard ? (locale === "ar" ? heard.ar : heard.en) : ""}</span>
+              </span>
+              <Play size={16} />
+            </button>
+            <p className="text-xs text-muted" data-voice-status>
+              {voices.length ? t("settings.pamukUses", { voice: (voices.find((v) => v.voiceURI === user.settings.voiceURI) ?? voices[0]).name }) : t("settings.pamukDefault")}
+            </p>
+          </div>
+        </Row>
+        <p className="pb-4 text-xs text-muted">{t("settings.iosHint")}</p>
       </section>
 
       <section className="card space-y-3 p-5">
