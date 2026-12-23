@@ -2,7 +2,7 @@
 
 An interactive Turkish course from A0 to C2 (all six CEFR levels complete) with an Arabic (RTL), English or Turkish interface. Turkish is always the language being learned.
 
-**▶ Try it live: https://mo-badawi.github.io/Sarman/**
+**▶ Try it live: https://mo-badawi.github.io/sarman/**
 
 The live site is `index.html` in this repository — the whole app built into one self-contained file (`npm run build:single`, then copy `dist/turkish-academy.html` to `index.html`). Accounts and progress sync through Firebase (see below); guests keep their progress in the browser.
 
