@@ -36,6 +36,7 @@ export default {
       keyframes: {
         shake: { "0%,100%": { transform: "translateX(0)" }, "20%,60%": { transform: "translateX(-6px)" }, "40%,80%": { transform: "translateX(6px)" } },
         bob: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-6px)" } },
+        tailArt: { "0%,100%": { transform: "rotate(-4deg)" }, "50%": { transform: "rotate(5deg)" } },
         tassel: { "0%,100%": { transform: "rotate(-6deg)" }, "50%": { transform: "rotate(8deg)" } },
         breathe: { "0%,100%": { transform: "scale(1, 1)" }, "50%": { transform: "scale(1.015, 1.035)" } },
         ear: { "0%,86%,100%": { transform: "rotate(0deg)" }, "89%": { transform: "rotate(-12deg)" }, "92%": { transform: "rotate(4deg)" }, "95%": { transform: "rotate(-6deg)" } },
