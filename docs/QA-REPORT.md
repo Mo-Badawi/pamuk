@@ -65,6 +65,16 @@
 3. **Load time.** The one-file site downloads the whole A1–C2 course at once. Moving to **Cloudflare Pages** with the normal multi-file build would load only what each page needs (about 1 MB on first visit) and allow security headers.
 4. **Security hardening for the domain step:** restrict the Firebase API key to the app's domain in Google Cloud; add the new domain to Firebase's allowed domains; enable Firebase App Check; on Cloudflare add a Content-Security-Policy, HSTS and `X-Frame-Options`.
 
+## 7. Follow-up round (design feedback)
+
+| # | Area | Change |
+|---|---|---|
+| 10 | Bottom bar | "More" was smaller and sat lower than the other tabs (it was styled separately). All five tabs now share one style: same height (56 px), icons on one line, same label size, same active highlight. |
+| 11 | Dark mode | Canvas moved to GitHub's darkest black (`#010409`) with cards and bars on `#0d1117`, so the teal, gold and coral stand out more; the soft tints were darkened to match. |
+| 12 | Top bar (phone) | The second menu button at the top duplicated "More"; it now shows the Pamuk name and logo instead. |
+| 13 | Dashboard | Pamuk's greeting bubble covered the heading on phones; the heading already shows the greeting, so the bubble now appears only when you tap him. The listen button sits inside the translation chip. |
+| 14 | Voice notice | On iPhone the "no Turkish voice" warning could show before the phone had listed its voices; it now waits up to 3.5 s. It can be closed, and stays closed on that device. |
+
 ## 6. Re-running the tests
 
 ```bash

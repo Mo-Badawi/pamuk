@@ -48,7 +48,8 @@ export function useTurkishVoices(): { voices: SpeechSynthesisVoice[]; ready: boo
   const [ready, setReady] = useState(false);
   useEffect(() => {
     loadVoices();
-    const t = setTimeout(() => setReady(true), 800);
+    // iPhones can take a few seconds to list their voices: don't warn too early.
+    const t = setTimeout(() => setReady(true), 3500);
     return () => clearTimeout(t);
   }, []);
   return {

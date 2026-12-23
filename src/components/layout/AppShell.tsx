@@ -26,6 +26,11 @@ const NAV: { href: string; key: TKey; short?: TKey; icon: typeof Home; mobile?: 
 ];
 
 /** Redirects to /auth or /onboarding when needed. Renders nothing until state is hydrated. */
+/** Bottom-bar tabs on phones: all five share one size, alignment and active look. */
+const TAB = "group flex min-h-[3.5rem] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-xs font-semibold leading-none transition active:scale-95";
+const TAB_ON = "bg-brand-soft text-brand shadow-[inset_0_-2px_0_rgb(var(--gold)/0.7)]";
+const TAB_OFF = "text-muted hover:bg-surface-2 hover:text-ink";
+
 export function useAuthGuard({ requireOnboarded = true } = {}) {
   const hydrated = useHydrated();
   const user = useUser();
@@ -102,13 +107,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-current={active ? "page" : undefined}
         title={compact && n.short ? t(n.key) : undefined}
         className={clsx(
-          "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
-          compact && "flex-col gap-1 px-1 py-1.5 text-[11px]",
-          active ? "bg-brand-soft text-brand shadow-[inset_0_-2px_0_rgb(var(--gold)/0.7)]" : "text-muted hover:bg-surface-2 hover:text-ink",
+          compact ? TAB : "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
+          active ? TAB_ON : TAB_OFF,
         )}
       >
         <span className="relative">
-          <Icon size={compact ? 22 : 20} />
+          <Icon size={compact ? 22 : 20} strokeWidth={compact && active ? 2.4 : 2} />
           {n.href === "/review" && due > 0 && <span className="absolute -end-2 -top-1.5 rounded-full bg-accent px-1.5 text-[10px] font-bold text-white">{due > 99 ? "99+" : due}</span>}
         </span>
         <span className={clsx(compact && "max-w-[4.5rem] truncate")}>{t(compact && n.short ? n.short : n.key)}</span>
@@ -142,11 +146,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/95 backdrop-blur">
           <div className="tile-band" aria-hidden />
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
-            <button type="button" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface lg:hidden" aria-label={t("nav.menu")}>
-              <Menu size={20} />
-            </button>
-            <Link href="/dashboard" className="lg:hidden">
-              <Logo compact />
+            {/* The bottom bar's "More" opens the menu on phones and tablets, so the top shows the name. */}
+            <Link href="/dashboard" className="-ms-1 rounded-xl px-1 lg:hidden" aria-label={t("nav.dashboard")}>
+              <Logo />
             </Link>
             <div className="ms-auto flex items-center gap-2">
               <div className="hidden sm:block">
@@ -167,19 +169,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-1 border-t border-line bg-surface/95 px-2 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-stretch gap-1 border-t border-line bg-surface/95 px-2 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md lg:hidden">
         {NAV.filter((n) => n.mobile).map((n) => link(n, true))}
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={open}
-          className={clsx(
-            "flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold transition",
-            NAV.some((n) => !n.mobile && (pathname === n.href || pathname.startsWith(n.href + "/"))) ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-2",
-          )}
+          className={clsx(TAB, NAV.some((n) => !n.mobile && (pathname === n.href || pathname.startsWith(n.href + "/"))) ? TAB_ON : TAB_OFF)}
         >
-          <Menu size={22} />
-          <span>{t("nav.more")}</span>
+          <span className="relative">
+            <Menu size={22} />
+          </span>
+          <span className="max-w-[4.5rem] truncate">{t("nav.more")}</span>
         </button>
       </nav>
 

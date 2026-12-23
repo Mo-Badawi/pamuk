@@ -110,24 +110,26 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Pamuk mood="wave" size={84} greet className="shrink-0" />
+        <Pamuk mood="wave" size={84} greet greetBubble={false} className="shrink-0 max-sm:-ms-1 max-sm:scale-90" />
         <div className="min-w-0">
-        <h1 className="h-display flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl sm:text-4xl">
+        <h1 className="h-display flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[1.65rem] leading-tight sm:gap-x-3 sm:text-4xl">
           <span className="min-w-0 [overflow-wrap:anywhere]">
             <Tr>{greetTr}</Tr>
             {locale === "ar" ? "، " : ", "}
             <bdi>{user.profile.name}</bdi>!
           </span>
-          <AudioButton text={greetTr} size="sm" />
         </h1>
-        <p className="mt-1 text-muted">
-          {locale !== "tr" && (
-            <span className="me-2 rounded-md bg-surface-2 px-1.5 py-0.5 text-sm">
-              <Tr className="font-semibold">{greetTr}</Tr> = {greetMeaning}
-            </span>
-          )}
-          {t("dashboard.subtitle")}
-        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
+          <span className="inline-flex items-center gap-2 rounded-xl bg-surface-2 py-0.5 pe-2.5 ps-0.5 text-sm">
+            <AudioButton text={greetTr} size="sm" />
+            {locale !== "tr" && (
+              <span>
+                <Tr className="font-semibold">{greetTr}</Tr> = {greetMeaning}
+              </span>
+            )}
+          </span>
+          <span>{t("dashboard.subtitle")}</span>
+        </div>
         </div>
       </div>
       <VoiceNotice />

@@ -24,7 +24,7 @@ async function answer(p, k) { await p.locator('[data-opt]').nth(k).click(); awai
     await p.goto(BASE + '/dashboard'); await p.waitForTimeout(1500);
     let s = await S(p);
     ok(`${label}: nothing spoken or refused before first touch`, s.started.length === 0 && s.refused.length === 0, JSON.stringify(s));
-    ok(`${label}: greeting bubble visible`, (await p.locator('[role=status]').count()) > 0);
+    ok(`${label}: greeting shown on screen`, /Günaydın|İyi günler|İyi akşamlar|İyi geceler/.test(await p.locator('h1').first().innerText()));
     await p.locator('main').first().tap({ position: { x: 5, y: 5 } }).catch(async () => p.mouse.click(5, 300));
     await p.waitForTimeout(1800); s = await S(p);
     const g = s.done.find((d) => /Günaydın|İyi günler|İyi akşamlar|İyi geceler/.test(d.text));

@@ -87,6 +87,7 @@ export function Pamuk({
   still = false,
   greet = false,
   showBubble = true,
+  greetBubble = true,
 }: {
   mood?: PamukMood;
   /** Roughly the height in px (the artwork is a little taller than wide). */
@@ -99,6 +100,8 @@ export function Pamuk({
   greet?: boolean;
   /** Show what Pamuk says in a speech bubble above him. */
   showBubble?: boolean;
+  /** Show the greeting in the bubble too (off where the page already shows it). */
+  greetBubble?: boolean;
   /** Tap or click Pamuk to hear him talk; pet him five times for hearts. */
   interactive?: boolean;
   /** No animation at all (logos, icons). */
@@ -178,7 +181,7 @@ export function Pamuk({
     }
     const p = greetingPhrase();
     const t = setTimeout(() => {
-      show(p, 3600);
+      if (greetBubble) show(p, 3600);
       setJump((j) => j + 1);
       pamukSpeak(p);
     }, 500);

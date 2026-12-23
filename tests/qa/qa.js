@@ -126,7 +126,7 @@ const run = (n) => !ONLY || ONLY.split(',').includes(n);
     await p.keyboard.press('1'); await p.waitForTimeout(200);
     const sel = await p.locator('[data-opt][aria-pressed=true], [data-opt][aria-checked=true], [data-opt][data-selected=true]').count();
     await p.keyboard.press('Enter'); await p.waitForTimeout(1200);
-    const fb = ((await p.locator('body').innerText()).match(/Aferin|Not quite/g) || []).length;
+    const fb = ((await p.locator('body').innerText()).match(/Doğru!|Harika!|Çok iyi!|Süper!|Aferin!|Not quite/g) || []).length;
     const foc = await p.evaluate(() => { const e = document.activeElement; return e.tagName + ':' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 30); });
     ok('Keyboard', 'number key selects an answer and Enter checks it', sel > 0 && fb > 0, `selected ${sel}, feedback ${fb}, focus ${foc}, ex ${await p.locator('[data-ex]').getAttribute('data-ex').catch(() => '?')}`);
     await p.keyboard.press('Enter'); await p.waitForTimeout(600);
