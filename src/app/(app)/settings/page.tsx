@@ -12,6 +12,7 @@ import type { ThemePref } from "@/lib/model";
 import { chime, speak, useTurkishVoices } from "@/lib/speech";
 import { type PamukStyle, type Phrase, pamukSpeak, pamukVoiceChoice, pickLine, setPamukEnabled, setPamukOwnVoice, setPamukStyle } from "@/lib/pamuk-voice";
 import { Pamuk } from "@/components/ui/Pamuk";
+import { PAMUK_CLIPS } from "@/lib/pamuk-clips";
 import { cloudEnabled } from "@/lib/cloud";
 import { useAccount, useStore, useUser } from "@/lib/store";
 
@@ -248,7 +249,7 @@ export default function SettingsPage() {
             }}
           />
         </Row>
-        {voices.length > 1 && (
+        {voices.length > 1 && !PAMUK_CLIPS.length && (
           <Row label={t("settings.pamukVoice")} hint={t("settings.pamukVoiceHint")} htmlFor="pamuk-voice">
             <select
               id="pamuk-voice"
@@ -313,7 +314,7 @@ export default function SettingsPage() {
               <Play size={16} />
             </button>
             <p className="text-xs text-muted" data-voice-status>
-              {voices.length ? t("settings.pamukUses", { voice: pamukVoiceChoice()?.name ?? voices[0].name }) : t("settings.pamukDefault")}
+              {PAMUK_CLIPS.length ? t("settings.pamukRecorded") : voices.length ? t("settings.pamukUses", { voice: pamukVoiceChoice()?.name ?? voices[0].name }) : t("settings.pamukDefault")}
             </p>
           </div>
         </Row>

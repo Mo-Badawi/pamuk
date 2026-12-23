@@ -22,6 +22,8 @@ const out = await esbuild.build({
   // Optional overrides of src/lib/cloud-config.ts (only when set, e.g. tests against the Firebase emulators).
   define: {
     "process.env.NODE_ENV": '"production"',
+    // Pamuk's voice clips sit next to the HTML file (relative URL).
+    "process.env.NEXT_PUBLIC_SPA": '"1"',
     ...Object.fromEntries(
       ["NEXT_PUBLIC_FIREBASE_API_KEY", "NEXT_PUBLIC_FIREBASE_PROJECT_ID", "NEXT_PUBLIC_FIREBASE_EMULATOR"].map((k) => [`process.env.${k}`, k in process.env ? JSON.stringify(process.env[k]) : "undefined"]),
     ),
@@ -71,4 +73,5 @@ const html = `<!doctype html>
 writeFileSync(resolve(root, "dist/turkish-academy.html"), html);
 writeFileSync(resolve(root, "dist/manifest.webmanifest"), JSON.stringify(manifest, null, 2));
 cpSync(resolve(root, "public/icons"), resolve(root, "dist/icons"), { recursive: true });
+cpSync(resolve(root, "public/pamuk-voice"), resolve(root, "dist/pamuk-voice"), { recursive: true });
 console.log(`dist/turkish-academy.html  ${(html.length / 1024).toFixed(0)} KB`);

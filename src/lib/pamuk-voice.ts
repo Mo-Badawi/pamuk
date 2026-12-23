@@ -1,4 +1,5 @@
 "use client";
+import { PAMUK_CLIPS } from "./pamuk-clips";
 import { unlockAudio } from "./sfx";
 import { ttsSupported, turkishVoices } from "./speech";
 
@@ -116,6 +117,7 @@ export function setPamukStyle(s?: PamukStyle) {
 /** Pamuk's voice on or off (Settings → Sounds). */
 export function setPamukEnabled(on: boolean) {
   enabled = on;
+  if (!on) clipEl?.pause();
   if (!on && typeof window !== "undefined" && mine > 0 && ttsSupported()) window.speechSynthesis.cancel();
 }
 export const pamukEnabled = () => enabled;
@@ -179,6 +181,7 @@ let trying = false;
  */
 function onGesture() {
   unlockAudio();
+  unlockClips();
   if (!speechOk && !trying && ttsSupported()) {
     try {
       const u = new SpeechSynthesisUtterance(" ");
@@ -207,8 +210,125 @@ if (typeof window !== "undefined") {
   GESTURES.forEach((ev) => window.addEventListener(ev, onGesture, { capture: true, passive: true }));
 }
 
+// ---------------------------------------------------------------------------
+// Recorded clips: each phrase made once with a natural neural voice turned into
+// a child's voice (scripts/pamuk-voices.mjs), played like a recording. The
+// device's own voice is the fallback (offline one-file app, missing clip).
+
+/** Same hash as the generator script: file name of a phrase's clip. */
+export function clipId(text: string) {
+  let h = 0x811c9dc5;
+  for (const ch of text.normalize("NFC")) {
+    h ^= ch.codePointAt(0)!;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36);
+}
+const CLIP_SET = new Set(PAMUK_CLIPS);
+const SILENT_WAV = "data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YRAAAAAAAAAAAAAAAAAAAAAAAAAA";
+let clipEl: HTMLAudioElement | null = null;
+let clipOk = false;
+let clipBroken = false;
+let prefetched = "";
+
+function clipBase() {
+  // The one-file app lives next to its clips (e.g. /pamuk/pamuk-voice/...); the Next app serves them from the root.
+  return process.env.NEXT_PUBLIC_SPA ? new URL("pamuk-voice/", document.baseURI).href : "/pamuk-voice/";
+}
+const clipUrl = (text: string) => `${clipBase()}${style}/${clipId(text)}.mp3`;
+export const hasClip = (text: string) => !clipBroken && CLIP_SET.has(clipId(text));
+
+function audioEl() {
+  if (!clipEl && typeof Audio !== "undefined") {
+    clipEl = new Audio();
+    clipEl.preload = "auto";
+  }
+  return clipEl;
+}
+
+/** Play a silent sound inside the first gesture, so later clips may play (iPhone rule). */
+function unlockClips() {
+  if (clipOk || !CLIP_SET.size) return;
+  const el = audioEl();
+  if (!el) return;
+  el.src = SILENT_WAV;
+  el.play().then(
+    () => (clipOk = true),
+    () => {},
+  );
+}
+
+/** Download this style's clips in the background once sound is allowed, so they play instantly. */
+function prefetchClips() {
+  if (!CLIP_SET.size || prefetched === style || typeof fetch === "undefined") return;
+  prefetched = style;
+  const all = [...new Set(Object.values(LINES).flat().map((p) => p.tr).concat(["Günaydın!", "İyi günler!", "İyi akşamlar!", "İyi geceler!"]))].filter(hasClip);
+  let i = 0;
+  const next = () => {
+    if (i >= all.length || prefetched !== style) return;
+    fetch(clipUrl(all[i++])).catch(() => {}).finally(() => setTimeout(next, 120));
+  };
+  setTimeout(next, 1500);
+}
+
+/** Wait (up to 4 s) for a lesson word being spoken to finish, then run. */
+function afterWord(run: () => void) {
+  const started = Date.now();
+  const tick = () => (ttsSupported() && window.speechSynthesis.speaking && Date.now() - started < 4000 ? setTimeout(tick, 120) : run());
+  tick();
+}
+
+function playClip(p: Phrase) {
+  const el = audioEl();
+  if (!el) return speakTTS(p);
+  const go = () => {
+    if (!enabled) return;
+    el.onerror = null;
+    el.pause();
+    el.src = clipUrl(p.tr);
+    el.volume = volume;
+    el.muted = volume === 0;
+    let fellBack = false;
+    const fallback = () => {
+      if (fellBack) return;
+      fellBack = true;
+      speakTTS(p);
+    };
+    el.onerror = fallback;
+    el.play().then(
+      () => {
+        clipOk = true;
+        confirmSpeech();
+      },
+      (e: DOMException) => {
+        if (e?.name === "AbortError") return; // replaced by a newer line
+        if (e?.name === "NotAllowedError" && !clipOk) {
+          // No gesture yet as far as the browser is concerned: say it on the next tap.
+          unlocked = false;
+          waiting = () => talk(p);
+          return;
+        }
+        fallback();
+      },
+    );
+  };
+  // Inside a tap, play right away (iPhone needs that); otherwise let the lesson word finish first.
+  if (ttsSupported() && window.speechSynthesis.speaking) afterWord(go);
+  else go();
+}
+
 /** Say a phrase out loud now (used by the Settings test button too). */
 function talk(p: Phrase) {
+  if (!enabled) return;
+  if (hasClip(p.tr)) {
+    prefetchClips();
+    return playClip(p);
+  }
+  speakTTS(p);
+}
+
+/** Say a phrase with the device's Turkish voice, pitched up like a child. */
+function speakTTS(p: Phrase) {
   if (!enabled || !ttsSupported()) return;
   // One line speaking and one waiting at most, so rapid taps don't pile up.
   if (mine > 1) return;
@@ -249,7 +369,7 @@ function talk(p: Phrase) {
 
 /** Say a phrase out loud, optionally after a short delay. */
 export function pamukSpeak(p: Phrase, { delay = 0 }: { delay?: number } = {}) {
-  if (typeof window === "undefined" || !enabled || !ttsSupported()) return;
+  if (typeof window === "undefined" || !enabled || (!ttsSupported() && !hasClip(p.tr))) return;
   clearTimeout(timer);
   const go = () => (delay ? (timer = setTimeout(() => talk(p), delay * 1000)) : talk(p));
   if (hasActivation()) go();
