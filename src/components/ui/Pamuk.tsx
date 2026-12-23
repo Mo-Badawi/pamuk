@@ -196,7 +196,7 @@ export function Pamuk({
     [],
   );
 
-  function onTap(e: React.PointerEvent) {
+  function onTap(e: React.MouseEvent) {
     if (!interactive) return;
     e.stopPropagation();
     const now = Date.now();
@@ -237,7 +237,8 @@ export function Pamuk({
       className={clsx("relative block shrink-0 select-none", interactive && "cursor-pointer touch-manipulation", className)}
       style={{ width, height, originY: 1 }}
       animate={controls}
-      onPointerDown={interactive ? onTap : undefined}
+      // A full tap (finger lifted): iPhones only allow sound from that, not from touch-down.
+      onClick={interactive ? onTap : undefined}
       data-pamuk={shown}
     >
       <svg

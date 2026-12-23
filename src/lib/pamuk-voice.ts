@@ -85,13 +85,33 @@ export function pickLine(kind: PamukLine): Phrase {
   return p;
 }
 
-let voiceURI: string | undefined;
+let lessonVoiceURI: string | undefined;
+let ownVoiceURI: string | undefined;
 let enabled = true;
 let volume = 1;
 
-/** Use the learner's chosen Turkish voice. */
+/**
+ * How Pamuk sounds. He is a little cat, so by default he talks like a small
+ * child: a much higher pitch and a slightly quicker pace than the lessons' voice.
+ */
+export type PamukStyle = "kitten" | "girl" | "natural";
+export const PAMUK_STYLES: Record<PamukStyle, { pitch: number; rate: number }> = {
+  kitten: { pitch: 2, rate: 1.08 },
+  girl: { pitch: 1.65, rate: 1.02 },
+  natural: { pitch: 1.2, rate: 0.95 },
+};
+let style: PamukStyle = "kitten";
+
+/** The voice the lessons use (Pamuk prefers a different one when the device has several). */
 export function setPamukVoice(uri?: string) {
-  voiceURI = uri;
+  lessonVoiceURI = uri;
+}
+/** Pamuk's own voice, chosen in Settings (undefined = pick automatically). */
+export function setPamukOwnVoice(uri?: string) {
+  ownVoiceURI = uri;
+}
+export function setPamukStyle(s?: PamukStyle) {
+  style = s && s in PAMUK_STYLES ? s : "kitten";
 }
 /** Pamuk's voice on or off (Settings → Sounds). */
 export function setPamukEnabled(on: boolean) {
@@ -103,10 +123,28 @@ export function setPamukVolume(v: number) {
   volume = Math.max(0, Math.min(1, v));
 }
 
-/** The Turkish voice Pamuk will use, or undefined (the device then picks one for tr-TR). */
+const FEMALE = /yelda|emel|filiz|seda|zeynep|ay[sş]e|female|woman|kad[iı]n|girl/i;
+const MALE = /tolga|ahmet|cem\b|mehmet|male|man\b|erkek/i;
+
+/** The voice the lessons fall back to when none is chosen (same rule as speech.ts). */
+function lessonVoice(voices: SpeechSynthesisVoice[]) {
+  return voices.find((v) => v.voiceURI === lessonVoiceURI) ?? voices.find((v) => /google|natural|neural|premium|enhanced/i.test(v.name)) ?? voices[0];
+}
+
+/**
+ * The Turkish voice Pamuk uses, or undefined (the device then picks one for tr-TR).
+ * Automatic choice: a female voice (it sounds most like a child when pitched up),
+ * different from the lessons' voice when there is more than one.
+ */
 export function pamukVoiceChoice(): SpeechSynthesisVoice | undefined {
   const voices = turkishVoices();
-  return voices.find((v) => v.voiceURI === voiceURI) ?? voices.find((v) => /google|natural|neural|premium|enhanced|siri/i.test(v.name)) ?? voices[0];
+  if (!voices.length) return undefined;
+  const own = ownVoiceURI && voices.find((v) => v.voiceURI === ownVoiceURI);
+  if (own) return own;
+  const lesson = lessonVoice(voices);
+  const score = (v: SpeechSynthesisVoice) =>
+    (FEMALE.test(v.name) && !/\bmale\b/i.test(v.name) ? 4 : 0) - (MALE.test(v.name) && !FEMALE.test(v.name) ? 4 : 0) + (v !== lesson ? 2 : 0) + (/google|natural|neural|premium|enhanced|siri/i.test(v.name) ? 1 : 0) + (v.localService ? 0.5 : 0);
+  return [...voices].sort((a, b) => score(b) - score(a))[0];
 }
 
 // Utterances are kept referenced until they end: some browsers garbage-collect
@@ -125,30 +163,48 @@ function hasActivation() {
 }
 
 /**
- * The first touch, click or key press anywhere: unlock speech (iOS needs a
- * speak() call inside a gesture) and audio, then say anything that was waiting.
+ * Events a browser accepts as permission to play sound. A finger touching down
+ * (pointerdown/touchstart) does NOT count on iPhone — only lifting it does.
+ */
+const GESTURES = ["touchend", "click", "keydown"] as const;
+/** Set once the device has actually started speaking for us. */
+let speechOk = false;
+/** A silent unlock line is already on its way (one tap fires touchend AND click). */
+let trying = false;
+
+/**
+ * Every touch, click or key press until speech is confirmed working: unlock
+ * speech (iOS needs a speak() call inside a gesture) and audio, then say
+ * anything that was waiting. If the browser refused, the next tap tries again.
  */
 function onGesture() {
-  if (unlocked) return;
-  unlocked = true;
-  ["pointerdown", "touchend", "keydown", "click"].forEach((ev) => window.removeEventListener(ev, onGesture, true));
   unlockAudio();
-  if (ttsSupported()) {
+  if (!speechOk && !trying && ttsSupported()) {
     try {
       const u = new SpeechSynthesisUtterance(" ");
       u.volume = 0;
+      u.onstart = u.onend = () => confirmSpeech();
+      u.onerror = () => (trying = false);
+      trying = true;
       window.speechSynthesis.speak(u);
     } catch {
       /* ignore */
     }
   }
+  unlocked = true;
   const run = waiting;
   waiting = null;
   run?.();
 }
 
+function confirmSpeech() {
+  if (speechOk) return;
+  speechOk = true;
+  GESTURES.forEach((ev) => window.removeEventListener(ev, onGesture, true));
+}
+
 if (typeof window !== "undefined") {
-  ["pointerdown", "touchend", "keydown", "click"].forEach((ev) => window.addEventListener(ev, onGesture, { capture: true, passive: true }));
+  GESTURES.forEach((ev) => window.addEventListener(ev, onGesture, { capture: true, passive: true }));
 }
 
 /** Say a phrase out loud now (used by the Settings test button too). */
@@ -159,8 +215,9 @@ function talk(p: Phrase) {
   const synth = window.speechSynthesis;
   const u = new SpeechSynthesisUtterance(p.tr);
   u.lang = "tr-TR";
-  u.pitch = 1.4;
-  u.rate = 0.95;
+  const st = PAMUK_STYLES[style];
+  u.pitch = st.pitch;
+  u.rate = st.rate;
   u.volume = volume;
   const v = pamukVoiceChoice();
   if (v) u.voice = v;
@@ -169,8 +226,19 @@ function talk(p: Phrase) {
   const done = () => {
     if (live.delete(u)) mine = Math.max(0, mine - 1);
   };
-  u.onend = done;
-  u.onerror = done;
+  u.onstart = () => confirmSpeech();
+  u.onend = () => {
+    confirmSpeech();
+    done();
+  };
+  u.onerror = (e) => {
+    done();
+    // Refused (no gesture yet as far as the browser is concerned): say it on the next tap.
+    if ((e as SpeechSynthesisErrorEvent).error === "not-allowed" && !speechOk) {
+      unlocked = false;
+      waiting = () => talk(p);
+    }
+  };
   // Safety net: some Android builds never report the end.
   setTimeout(done, 9000);
   // Chrome on Android can leave the queue paused after the app was in the background.

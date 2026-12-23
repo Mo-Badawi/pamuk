@@ -75,6 +75,15 @@
 | 13 | Dashboard | Pamuk's greeting bubble covered the heading on phones; the heading already shows the greeting, so the bubble now appears only when you tap him. The listen button sits inside the translation chip. |
 | 14 | Voice notice | On iPhone the "no Turkish voice" warning could show before the phone had listed its voices; it now waits up to 3.5 s. It can be closed, and stays closed on that device. |
 
+## 8. Pamuk's own voice
+
+| # | Severity | Defect / change | Fix |
+|---|---|---|---|
+| 15 | **High** | **Tapping Pamuk was silent on phones until some other sound had played.** Phones only allow sound from a finished tap (finger lifted); the app unlocked sound, and Pamuk reacted, at finger-down, which iPhone refuses. The earlier test fake accepted finger-down, which hid it. | Sound unlocks on touchend/click/key; Pamuk reacts to a full tap; if a browser still refuses, the line is kept and said on the next tap. The test fake now follows browser rules (verified: the old build fails it, the new one passes). |
+| 16 | Feature | Pamuk sounded like the lessons' adult voice. | New *voice style* setting — **Kitten** (default, child-like: highest pitch, a little quicker), **Young girl**, **Natural**. Pamuk picks a different Turkish voice from the lessons when the device has more than one (preferring a female voice, which sounds most childlike when pitched up), and can be set by hand. Lessons keep their normal voice. |
+
+Voice test: **51 / 51** on iPhone and Android emulation, plus a desktop click.
+
 ## 6. Re-running the tests
 
 ```bash

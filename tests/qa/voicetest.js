@@ -17,6 +17,38 @@ async function answer(p, k) { await p.locator('[data-opt]').nth(k).click(); awai
 (async () => {
   const b = await chromium.launch();
   for (const [dev, label] of [[devices['iPhone 13'], 'iphone'], [devices['Pixel 7'], 'android']]) {
+    // 0. the very first touch is a tap on Pamuk: he must answer (no other sound needed first)
+    {
+      const c0 = await b.newContext({ ...dev }); const q = await c0.newPage(); await q.addInitScript(fake, {});
+      await account(q, 'en'); await q.evaluate(() => sessionStorage.setItem('pamuk-greeted', '1'));
+      await q.goto(BASE + '/dashboard'); await q.waitForTimeout(1500);
+      await q.locator('main [data-pamuk]').first().tap({ timeout: 8000 }); await q.waitForTimeout(2500);
+      const s0 = await S(q); const line = s0.done.find((d) => d.text.trim() && d.pitch > 1.2);
+      ok(`${label}: first tap on Pamuk speaks (nothing else played before)`, !!line && s0.refused.length === 0, JSON.stringify(s0));
+      ok(`${label}: tap bubble shows what he said`, (await q.locator('[role=status]').count()) > 0);
+      await c0.close();
+    }
+    // 0b. the browser refuses the whole first tap: the second tap must still work
+    {
+      const c0 = await b.newContext({ ...dev }); const q = await c0.newPage(); await q.addInitScript(fake, { ignoreFirstTap: true });
+      await account(q, 'en'); await q.evaluate(() => sessionStorage.setItem('pamuk-greeted', '1'));
+      await q.goto(BASE + '/dashboard'); await q.waitForTimeout(1500);
+      await q.locator('main [data-pamuk]').first().tap({ timeout: 8000 }); await q.waitForTimeout(1500);
+      await q.locator('main [data-pamuk]').first().tap({ timeout: 8000 }); await q.waitForTimeout(2500);
+      const s0 = await S(q);
+      ok(`${label}: if the first tap is refused, the next tap speaks`, s0.refused.length > 0 && s0.done.some((d) => d.text.trim() && d.pitch > 1.2), JSON.stringify(s0));
+      await c0.close();
+    }
+    // 0c. desktop mouse click on Pamuk
+    if (label === 'iphone') {
+      const c0 = await b.newContext({ viewport: { width: 1280, height: 800 } }); const q = await c0.newPage(); await q.addInitScript(fake, {});
+      await account(q, 'en'); await q.evaluate(() => sessionStorage.setItem('pamuk-greeted', '1'));
+      await q.goto(BASE + '/learn'); await q.waitForTimeout(1500);
+      await q.locator('main [data-pamuk]').first().click({ timeout: 8000 }); await q.waitForTimeout(2500);
+      const s0 = await S(q);
+      ok(`desktop: first click on Pamuk speaks`, s0.refused.length === 0 && s0.done.some((d) => d.text.trim() && d.pitch > 1.2), JSON.stringify(s0));
+      await c0.close();
+    }
     // 1. greeting waits for the first touch, then plays
     let ctx = await b.newContext({ ...dev }); let p = await ctx.newPage(); await p.addInitScript(fake, {});
     p.on('pageerror', (e) => ok(`${label}: no page errors`, false, e.message));
@@ -29,13 +61,17 @@ async function answer(p, k) { await p.locator('[data-opt]').nth(k).click(); awai
     await p.waitForTimeout(1800); s = await S(p);
     const g = s.done.find((d) => /Günaydın|İyi günler|İyi akşamlar|İyi geceler/.test(d.text));
     ok(`${label}: greeting spoken after first touch`, !!g, JSON.stringify(s.done));
-    ok(`${label}: Turkish voice used, pitched up (late voice list)`, g && g.voice === 'Yelda' && g.pitch > 1.2 && g.lang === 'tr-TR', JSON.stringify(g));
+    ok(`${label}: Turkish voice used (late voice list)`, g && g.voice && g.lang === 'tr-TR', JSON.stringify(g));
+    ok(`${label}: Pamuk talks like a kitten by default (high pitch, quick)`, g && g.pitch >= 1.9 && g.rate > 1, JSON.stringify(g));
+    ok(`${label}: Pamuk's voice differs from the lessons' voice (Yelda, not Tolga)`, g && g.voice === 'Yelda', JSON.stringify(g));
     // 2. lesson: the word audio and Pamuk's praise both play, in order
     ok(`${label}: reached an exercise`, await toExercise(p));
     let before = (await S(p)).done.length;
     await answer(p, 0); await p.waitForTimeout(3500); s = await S(p);
     const after = s.done.slice(before).map((d) => d.text);
     ok(`${label}: Pamuk speaks after an answer (even while the word is spoken)`, after.some((t) => /!/.test(t)), JSON.stringify(after));
+    const word = s.done.slice(before).find((d) => d.pitch <= 1.2);
+    ok(`${label}: the lesson keeps its own normal voice`, !word || (word.voice === 'Tolga' && word.pitch === 1), JSON.stringify(word));
     await p.screenshot({ path: `${SP}/shots/vt-${label}-feedback.png` });
     await ctx.close();
     // 3. Pamuk off: lesson answers stay quiet, effects still play
@@ -64,6 +100,16 @@ async function answer(p, k) { await p.locator('[data-opt]').nth(k).click(); awai
     await p.locator('[data-test-pamuk]').scrollIntoViewIfNeeded(); await p.locator('[data-test-pamuk]').tap(); await p.waitForTimeout(1500); s = await S(p);
     ok(`${label}: settings test button speaks`, s.done.some((d) => d.pitch > 1.2), JSON.stringify(s.done));
     ok(`${label}: settings shows the voice in use`, /Yelda/.test(await p.locator('[data-voice-status]').innerText()));
+    {
+      const styleRow = p.locator('div.border-b', { hasText: 'voice style' });
+      const n0 = (await S(p)).done.length;
+      await styleRow.getByRole('button', { name: 'Young girl' }).tap({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(2500);
+      const sample = (await S(p)).done.slice(n0).find((d) => d.text.trim());
+      ok(`${label}: voice style "Young girl" plays a sample at its pitch`, sample && Math.abs(sample.pitch - 1.65) < 0.01, JSON.stringify(sample));
+      await p.reload(); await p.waitForTimeout(1500);
+      ok(`${label}: voice style survives reload`, (await p.locator('div.border-b', { hasText: 'voice style' }).getByRole('button', { name: 'Young girl' }).getAttribute('aria-pressed', { timeout: 5000 }).catch(() => null)) === 'true');
+      ok(`${label}: Pamuk's own voice can be chosen (device has 2 Turkish voices)`, (await p.locator('#pamuk-voice option').count()) === 3);
+    }
     const pamukRow = p.locator('div.border-b', { hasText: 'Pamuk’s voice' });
     await pamukRow.getByRole('button', { name: 'Off' }).tap(); await p.waitForTimeout(300);
     ok(`${label}: Pamuk toggle off disables test button`, await p.locator('[data-test-pamuk]').isDisabled());

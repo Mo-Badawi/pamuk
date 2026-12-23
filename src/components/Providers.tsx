@@ -1,6 +1,6 @@
 "use client";
 
-import { setPamukEnabled, setPamukVoice, setPamukVolume } from "@/lib/pamuk-voice";
+import { setPamukEnabled, setPamukOwnVoice, setPamukStyle, setPamukVoice, setPamukVolume } from "@/lib/pamuk-voice";
 import { MotionConfig } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { RTL } from "@/i18n";
@@ -61,7 +61,11 @@ function SfxSync() {
   const voice = user?.settings.voiceURI;
   const pamuk = user?.settings.pamuk ?? true;
   const volume = user?.settings.volume ?? 1;
+  const style = user?.settings.pamukStyle;
+  const own = user?.settings.pamukVoiceURI;
   useEffect(() => setSfxEnabled(on), [on]);
+  useEffect(() => setPamukStyle(style), [style]);
+  useEffect(() => setPamukOwnVoice(own), [own]);
   useEffect(() => setPamukVoice(voice), [voice]);
   useEffect(() => setPamukEnabled(pamuk), [pamuk]);
   useEffect(() => {

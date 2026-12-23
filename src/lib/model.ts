@@ -83,6 +83,10 @@ export interface UserData {
     pamuk?: boolean;
     /** Volume of sound effects and Pamuk, 0–1 (default 1). */
     volume?: number;
+    /** How Pamuk sounds (default "kitten": like a small child). */
+    pamukStyle?: "kitten" | "girl" | "natural";
+    /** Pamuk's own Turkish voice (default: chosen automatically, different from the lessons'). */
+    pamukVoiceURI?: string;
   };
   xp: number;
   days: Record<string, DayStat>;

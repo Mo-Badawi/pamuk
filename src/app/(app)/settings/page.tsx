@@ -10,7 +10,7 @@ import type { Locale, NativeLanguage } from "@/content/types";
 import { useT } from "@/i18n";
 import type { ThemePref } from "@/lib/model";
 import { chime, speak, useTurkishVoices } from "@/lib/speech";
-import { type Phrase, pamukSpeak, pickLine, setPamukEnabled } from "@/lib/pamuk-voice";
+import { type PamukStyle, type Phrase, pamukSpeak, pamukVoiceChoice, pickLine, setPamukEnabled, setPamukOwnVoice, setPamukStyle } from "@/lib/pamuk-voice";
 import { Pamuk } from "@/components/ui/Pamuk";
 import { cloudEnabled } from "@/lib/cloud";
 import { useAccount, useStore, useUser } from "@/lib/store";
@@ -33,7 +33,7 @@ function Segmented<T extends string | number>({ value, options, onChange }: { va
   return (
     <div className="flex rounded-xl bg-surface-2 p-1">
       {options.map((o) => (
-        <button key={String(o.v)} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className={clsx("flex-1 rounded-lg px-2 py-1.5 text-sm font-semibold transition", value === o.v ? "bg-surface shadow-card" : "text-muted")}>
+        <button key={String(o.v)} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className={clsx("flex-1 rounded-lg px-2 py-1.5 text-sm font-semibold transition", value === o.v ? "bg-surface text-ink shadow-card ring-1 ring-brand/50" : "text-muted hover:text-ink")}>
           {o.label}
         </button>
       ))}
@@ -228,6 +228,52 @@ export default function SettingsPage() {
             }}
           />
         </Row>
+        <Row label={t("settings.pamukStyle")} hint={t("settings.pamukStyleHint")}>
+          <Segmented<PamukStyle>
+            value={user.settings.pamukStyle ?? "kitten"}
+            options={[
+              { v: "kitten", label: t("settings.styleKitten") },
+              { v: "girl", label: t("settings.styleGirl") },
+              { v: "natural", label: t("settings.styleNatural") },
+            ]}
+            onChange={(v) => {
+              update((d) => {
+                d.settings.pamukStyle = v;
+              });
+              // Apply now so the sample already uses the new style.
+              setPamukStyle(v);
+              const p = pickLine("hello");
+              setHeard(p);
+              pamukSpeak(p);
+            }}
+          />
+        </Row>
+        {voices.length > 1 && (
+          <Row label={t("settings.pamukVoice")} hint={t("settings.pamukVoiceHint")} htmlFor="pamuk-voice">
+            <select
+              id="pamuk-voice"
+              className="input"
+              value={user.settings.pamukVoiceURI ?? ""}
+              onChange={(e) => {
+                const uri = e.target.value || undefined;
+                update((d) => {
+                  d.settings.pamukVoiceURI = uri;
+                });
+                setPamukOwnVoice(uri);
+                const p = pickLine("hello");
+                setHeard(p);
+                pamukSpeak(p);
+              }}
+            >
+              <option value="">{t("settings.pamukVoiceAuto")}</option>
+              {voices.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </Row>
+        )}
         <Row label={`${t("settings.volume")} (${pct(user.settings.volume ?? 1)})`} htmlFor="volume">
           <input
             id="volume"
@@ -267,7 +313,7 @@ export default function SettingsPage() {
               <Play size={16} />
             </button>
             <p className="text-xs text-muted" data-voice-status>
-              {voices.length ? t("settings.pamukUses", { voice: (voices.find((v) => v.voiceURI === user.settings.voiceURI) ?? voices[0]).name }) : t("settings.pamukDefault")}
+              {voices.length ? t("settings.pamukUses", { voice: pamukVoiceChoice()?.name ?? voices[0].name }) : t("settings.pamukDefault")}
             </p>
           </div>
         </Row>
