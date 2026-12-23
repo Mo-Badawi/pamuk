@@ -84,6 +84,14 @@
 
 Voice test: **51 / 51** on iPhone and Android emulation, plus a desktop click.
 
+## 9. Google sign-in in the home-screen app
+
+| # | Severity | Defect | Fix |
+|---|---|---|---|
+| 17 | **High** | "Continue with Google" did nothing in the app added to the phone's home screen (fine on a laptop). Firebase's popup opens in a separate window that can't report back from a home-screen app; on iPhone the sign-in helper frame (on the Firebase auth domain, another site) is also blocked. | **Android home-screen app:** full-page redirect sign-in. **iPhone home-screen app:** the button explains that Google can't open there and points to email + "Forgot your password?", which gives a Google account a password for the same account (verified on the emulator: same account, and Google still works afterwards). **Browser tabs:** popup as before; a blocked popup falls back to redirect. Full fix for iPhone: host the sign-in helper on the app's own domain (custom-domain step). |
+
+`tests/qa/googletest.js` (emulator): **9 / 9**.
+
 ## 6. Re-running the tests
 
 ```bash

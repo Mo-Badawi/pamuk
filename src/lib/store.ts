@@ -13,12 +13,12 @@ import type { Exercise, Locale } from "@/content/types";
 import { dayKey, addDays, weekKey } from "./dates";
 import { type Grade, newCard, review } from "./fsrs";
 import { type Account, emptyDay, emptyUserData, type DayStat, type Prefs, type ThemePref, type UserData } from "./model";
-import { type CloudUser, cloudDeleteAccount, cloudEnabled, cloudSignIn, cloudSignInWithGoogle, cloudSignOut, cloudSignUp, loadState, saveState } from "./cloud";
+import { type CloudUser, cloudDeleteAccount, cloudEnabled, cloudSignIn, cloudGoogleRedirectResult, cloudSignInWithGoogle, cloudSignOut, cloudSignUp, loadState, saveState } from "./cloud";
 import { hashPassword, newId, storage } from "./storage";
 
 export type SyncStatus = "off" | "synced" | "saving" | "offline" | "signedOut";
 export type RegisterResult = "ok" | "exists" | "offline" | "error";
-export type LoginResult = "ok" | "wrong" | "cancelled" | "offline" | "error";
+export type LoginResult = "ok" | "wrong" | "cancelled" | "redirecting" | "offline" | "error";
 export type DeleteResult = "ok" | "cancelled" | "wrong" | "error";
 
 export interface Toast {
@@ -44,6 +44,8 @@ interface State {
   register: (name: string, email: string, password: string) => Promise<RegisterResult>;
   login: (email: string, password: string) => Promise<LoginResult>;
   loginWithGoogle: () => Promise<LoginResult>;
+  /** Finish a Google sign-in that left the page (installed Android app); null when none was pending. */
+  finishGoogleRedirect: () => Promise<LoginResult | null>;
   /** Signs a cloud user in locally: loads their cloud progress or migrates progress from this device. */
   adoptCloudUser: (user: CloudUser) => Promise<"ok" | "error">;
   continueAsGuest: (name: string) => void;
@@ -178,6 +180,17 @@ export const useStore = create<State>()(
           if (!acc || !acc.salt || (await hashPassword(password, acc.salt)) !== acc.passHash) return "wrong";
           set((s) => ({ currentId: acc.id, data: s.data[acc.id] ? s.data : { ...s.data, [acc.id]: emptyUserData(acc.name) } }));
           return "ok";
+        },
+        finishGoogleRedirect: async () => {
+          const r = await cloudGoogleRedirectResult();
+          if (!r) return null;
+          if (r.kind === "session") {
+            if ((await get().adoptCloudUser(r.user)) === "ok") return "ok";
+            await cloudSignOut();
+            return "offline";
+          }
+          if (r.kind === "error") return r.network ? "offline" : "error";
+          return r.kind === "redirecting" ? null : r.kind;
         },
         loginWithGoogle: async () => {
           const r = await cloudSignInWithGoogle();

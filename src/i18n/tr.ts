@@ -51,7 +51,7 @@ export const tr: Dict = {
     resend: "Bağlantıyı tekrar gönder", resent: "Gönderildi. Gelen kutunu (ve spam klasörünü) kontrol et.",
     confirmTitle: "E-postanı kontrol et", confirmBody: "{email} adresine bir onay bağlantısı gönderdik. Hesabını etkinleştirmek için aç.",
     migrateConfirm: "Giriş yaptın. İlerlemeni buluta yedeklemek için gönderdiğimiz e-postayı onayla.",
-    google: "Google ile devam et",
+    googleIosApp: "Google ile giriş, iPhone ana ekran uygulamasının içinde açılamıyor. Burada e-posta ve şifrenle giriş yap — Google ile mi kaydoldun? Aynı hesap için şifre oluşturmak üzere “Şifreni mi unuttun?” bağlantısına dokun. Google ile giriş Safari’de de çalışır.", google: "Google ile devam et",
     forgot: "Şifreni mi unuttun?", forgotTitle: "Şifreni sıfırla", forgotSend: "Sıfırlama bağlantısı gönder", forgotSent: "Bu e-postayla bir hesap varsa sıfırlama bağlantısı yolda.",
     resetTitle: "Yeni bir şifre seç", newPassword: "Yeni şifre", resetSave: "Yeni şifreyi kaydet", resetDone: "Şifre değiştirildi.",
     linkExpired: "Bu bağlantının süresi dolmuş ya da zaten kullanılmış. Yenisini iste.", emailConfirmed: "E-posta onaylandı — hoş geldin!", emailConfirmedLogin: "E-posta onaylandı. Artık giriş yapabilirsin.",

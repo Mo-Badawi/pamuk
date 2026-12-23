@@ -7,7 +7,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useHydrated } from "@/components/Providers";
 import { LanguageSwitcher, Logo, ThemeToggle } from "@/components/ui/primitives";
 import { useT } from "@/i18n";
-import { cloudEnabled, cloudRequestReset } from "@/lib/cloud";
+import { cloudEnabled, cloudRequestReset, googleSignInMode } from "@/lib/cloud";
 import { useAccount, useStore, useUser } from "@/lib/store";
 import { Sarman } from "@/components/ui/Sarman";
 
@@ -23,6 +23,7 @@ function AuthForm() {
   const register = useStore((s) => s.register);
   const login = useStore((s) => s.login);
   const loginWithGoogle = useStore((s) => s.loginWithGoogle);
+  const finishGoogleRedirect = useStore((s) => s.finishGoogleRedirect);
   const guest = useStore((s) => s.continueAsGuest);
   const pushToast = useStore((s) => s.pushToast);
   const initial = params.get("mode");
@@ -49,6 +50,22 @@ function AuthForm() {
   useEffect(() => {
     if (hydrated && user && !upgrade) router.replace(user.profile.onboarded ? "/dashboard" : "/onboarding");
   }, [hydrated, user, router, upgrade]);
+
+  // Coming back from Google's page (redirect sign-in in the installed Android app).
+  useEffect(() => {
+    if (!hydrated || !cloudEnabled) return;
+    let alive = true;
+    void finishGoogleRedirect().then((r) => {
+      if (!alive || !r) return;
+      if (r === "ok") {
+        if (upgrade) router.replace("/dashboard");
+      } else if (r !== "cancelled") fail(r);
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
 
   const go = (m: Mode) => (setMode(m), setError(null), setInfo(null));
   const fail = (r: string) =>
@@ -82,8 +99,14 @@ function AuthForm() {
   async function google() {
     setError(null);
     setInfo(null);
+    if (googleSignInMode() === "unavailable") {
+      // iPhone home-screen app: Google's sign-in can't finish here (see cloud.ts) — say what works instead.
+      setInfo(t("auth.googleIosApp"));
+      return;
+    }
     setBusy(true);
     const r = await loginWithGoogle();
+    if (r === "redirecting") return; // the page is leaving for Google
     setBusy(false);
     if (r === "ok") {
       if (upgrade) router.replace("/dashboard");

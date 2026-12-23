@@ -50,7 +50,7 @@ export const en = {
     resend: "Send the link again", resent: "Sent. Check your inbox (and spam folder).",
     confirmTitle: "Check your email", confirmBody: "We sent a confirmation link to {email}. Open it to activate your account.",
     migrateConfirm: "You’re logged in. Confirm the email we sent you to back up your progress to the cloud.",
-    google: "Continue with Google",
+    googleIosApp: "Google sign-in can’t open inside the iPhone home-screen app. Sign in with your email and password here instead — signed up with Google? Tap “Forgot your password?” to make a password for the same account. Google sign-in also works in Safari.", google: "Continue with Google",
     forgot: "Forgot your password?", forgotTitle: "Reset your password", forgotSend: "Send reset link", forgotSent: "If an account exists for this email, a reset link is on its way.",
     resetTitle: "Choose a new password", newPassword: "New password", resetSave: "Save new password", resetDone: "Password changed.",
     linkExpired: "This link has expired or was already used. Please request a new one.", emailConfirmed: "Email confirmed — welcome!", emailConfirmedLogin: "Email confirmed. You can log in now.",

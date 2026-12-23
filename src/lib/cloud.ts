@@ -22,7 +22,9 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  getRedirectResult,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   type User as FirebaseUser,
@@ -68,7 +70,28 @@ const isNetwork = (e: unknown) => code(e) === "auth/network-request-failed" || c
 const continueUrl = () => ({ url: `${window.location.origin}${window.location.pathname}` });
 
 export type SignUpResult = { kind: "session"; user: CloudUser } | { kind: "exists" } | { kind: "error"; network: boolean };
-export type SignInResult = { kind: "session"; user: CloudUser } | { kind: "wrong" } | { kind: "cancelled" } | { kind: "error"; network: boolean };
+export type SignInResult = { kind: "session"; user: CloudUser } | { kind: "wrong" } | { kind: "cancelled" } | { kind: "redirecting" } | { kind: "error"; network: boolean };
+
+/** Opened from the phone's home screen (installed app), not in a browser tab. */
+export function isInstalledApp() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+const isIOS = () => typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1));
+
+/**
+ * How "Continue with Google" can work here:
+ * - popup: normal browsers (laptop, phone browser tab);
+ * - redirect: Android home-screen app — a popup opens in a separate window
+ *   that can't report back, a full-page redirect can;
+ * - unavailable: iPhone home-screen app — iOS keeps the app's storage apart
+ *   from Safari and blocks the sign-in helper frame (it lives on another site,
+ *   the Firebase auth domain), so neither way can finish. Email works.
+ */
+export function googleSignInMode(): "popup" | "redirect" | "unavailable" {
+  if (!isInstalledApp()) return "popup";
+  return isIOS() ? "unavailable" : "redirect";
+}
 
 export async function cloudSignUp(name: string, email: string, password: string): Promise<SignUpResult> {
   const c = client();
@@ -102,11 +125,39 @@ export async function cloudSignInWithGoogle(): Promise<SignInResult> {
   const c = client();
   if (!c) return { kind: "error", network: false };
   try {
+    if (googleSignInMode() === "redirect") {
+      // Leaves the page; the result is picked up by cloudGoogleRedirectResult() on return.
+      await signInWithRedirect(c.auth, new GoogleAuthProvider());
+      return { kind: "redirecting" };
+    }
     const { user } = await signInWithPopup(c.auth, new GoogleAuthProvider());
     return { kind: "session", user: toUser(user) };
   } catch (e) {
     const k = code(e);
     if (k === "auth/popup-closed-by-user" || k === "auth/cancelled-popup-request" || k === "auth/user-cancelled") return { kind: "cancelled" };
+    // A blocked popup (strict phone browsers): fall back to the full-page way.
+    if (k === "auth/popup-blocked" && !isIOS()) {
+      try {
+        await signInWithRedirect(c.auth, new GoogleAuthProvider());
+        return { kind: "redirecting" };
+      } catch (e2) {
+        return { kind: "error", network: isNetwork(e2) };
+      }
+    }
+    return { kind: "error", network: isNetwork(e) };
+  }
+}
+
+/** After coming back from Google's page (redirect sign-in): the signed-in person, if any. */
+export async function cloudGoogleRedirectResult(): Promise<SignInResult | null> {
+  const c = client();
+  if (!c) return null;
+  try {
+    const r = await getRedirectResult(c.auth);
+    return r ? { kind: "session", user: toUser(r.user) } : null;
+  } catch (e) {
+    const k = code(e);
+    if (k === "auth/user-cancelled" || k === "auth/redirect-cancelled-by-user") return { kind: "cancelled" };
     return { kind: "error", network: isNetwork(e) };
   }
 }
