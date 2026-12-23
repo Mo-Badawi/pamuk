@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type TKey, useT } from "@/i18n";
 import { dueCards, effectiveStreak, todayXP } from "@/lib/progress";
-import { treasureOf } from "@/lib/treasure";
+import { showTreasureBag, treasureOf } from "@/lib/treasure";
 import { TreasureIcon } from "@/components/ui/TreasureIcon";
 import { useStore, useUser } from "@/lib/store";
 import { useHydrated } from "../Providers";
@@ -72,7 +72,7 @@ function Stats() {
       <span className="chip border-gold/30 text-gold-ink" title="XP">
         <Zap size={14} className="fill-gold" /> {num(user.xp)}
       </span>
-      <Link href="/dashboard#treasure" className="chip min-h-9 border-[rgb(196_106_38/0.35)] text-[rgb(140_70_20)] dark:text-[rgb(230_160_95)]" title={t("treasure.title")} aria-label={`${t("treasure.simit")}: ${num(simits)}`}>
+      <Link href="/dashboard" onClick={showTreasureBag} className="chip min-h-9 border-[rgb(196_106_38/0.35)] text-[rgb(140_70_20)] dark:text-[rgb(230_160_95)]" title={t("treasure.title")} aria-label={`${t("treasure.simit")}: ${num(simits)}`}>
         <TreasureIcon kind="simit" size={16} /> {num(simits)}
       </Link>
       <span title={t("dashboard.dailyGoal")}>

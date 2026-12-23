@@ -31,7 +31,8 @@ import { useStore, useUser } from "@/lib/store";
 import { greetingPhrase } from "@/lib/sarman-voice";
 import { Sarman } from "@/components/ui/Sarman";
 import { TreasureBag } from "@/components/ui/TreasureBag";
-import { treasureOf } from "@/lib/treasure";
+import { takeShowTreasureBag, treasureOf } from "@/lib/treasure";
+import { useEffect } from "react";
 
 function WeekChart() {
   const user = useUser()!;
@@ -84,6 +85,12 @@ export default function Dashboard() {
   const user = useUser()!;
   const { t, loc, num, pct, locale } = useT();
   const claim = useStore((s) => s.claimChallenge);
+  // Came from the simit button in the top bar: scroll to the treasure bag.
+  useEffect(() => {
+    if (!takeShowTreasureBag()) return;
+    const t = setTimeout(() => document.getElementById("treasure")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+    return () => clearTimeout(t);
+  }, []);
   // Same clock as Sarman's spoken greeting (morning / afternoon / evening / night).
   const greeting = greetingPhrase();
   const greetTr = greeting.tr.replace(/!$/, "");
@@ -229,7 +236,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">
           <WeekChart />
-          <div id="treasure" className="scroll-mt-24">
+          <div id="treasure" className="scroll-mt-28">
             <TreasureBag loot={treasureOf(user)} />
           </div>
           <div className="grid grid-cols-3 gap-3">

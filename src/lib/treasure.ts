@@ -102,3 +102,26 @@ export function chestOpened(id: string) {
     localStorage.setItem(FRESH, JSON.stringify([...s]));
   } catch {}
 }
+
+/* "Show me my treasure": the simit button opens the dashboard scrolled to the bag.
+   (No "#treasure" in the link: the single-file site already uses the # for its pages.) */
+const SHOW_BAG = "sarman-show-bag";
+export function showTreasureBag() {
+  try {
+    sessionStorage.setItem(SHOW_BAG, "1");
+  } catch {}
+  // Already on the dashboard: no new page will pick the flag up, so scroll once the link has done its thing.
+  setTimeout(() => {
+    const el = document.getElementById("treasure");
+    if (el && takeShowTreasureBag()) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 300);
+}
+export function takeShowTreasureBag(): boolean {
+  try {
+    const v = sessionStorage.getItem(SHOW_BAG) === "1";
+    sessionStorage.removeItem(SHOW_BAG);
+    return v;
+  } catch {
+    return false;
+  }
+}
