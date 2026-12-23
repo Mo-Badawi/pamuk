@@ -30,6 +30,8 @@ import {
 import { useStore, useUser } from "@/lib/store";
 import { greetingPhrase } from "@/lib/sarman-voice";
 import { Sarman } from "@/components/ui/Sarman";
+import { TreasureBag } from "@/components/ui/TreasureBag";
+import { treasureOf } from "@/lib/treasure";
 
 function WeekChart() {
   const user = useUser()!;
@@ -227,6 +229,9 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">
           <WeekChart />
+          <div id="treasure" className="scroll-mt-24">
+            <TreasureBag loot={treasureOf(user)} />
+          </div>
           <div className="grid grid-cols-3 gap-3">
             <Link href="/vocabulary" className="card p-4 transition hover:shadow-lift">
               <BookOpen size={20} className="mb-2 text-brand" />

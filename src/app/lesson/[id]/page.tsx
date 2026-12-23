@@ -14,6 +14,8 @@ import { LESSON_BY_ID, LESSONS, UNIT_BY_ID, UNITS } from "@/content/curriculum";
 import { useT } from "@/i18n";
 import { checkpointUnlocked, lessonUnlocked, LEVELS, levelUnlocked, unitUnlocked } from "@/lib/progress";
 import { useStore, useUser } from "@/lib/store";
+import { LootFound } from "@/components/ui/TreasureBag";
+import { lootGained, markFreshChest, treasureOf, type Loot } from "@/lib/treasure";
 
 /** Minimum first-try accuracy needed to complete a lesson. */
 const LESSON_PASS = 0.6;
@@ -25,7 +27,7 @@ export default function LessonPage() {
   const user = useUser();
   const { t, loc } = useT();
   const completeLesson = useStore((s) => s.completeLesson);
-  const [result, setResult] = useState<{ r: PlayerResult; score: number; passed: boolean; xp: number } | null>(null);
+  const [result, setResult] = useState<{ r: PlayerResult; score: number; passed: boolean; xp: number; loot: Loot } | null>(null);
   const [run, setRun] = useState(0);
   const lesson = LESSON_BY_ID[id];
 
@@ -34,11 +36,17 @@ export default function LessonPage() {
       if (!lesson) return;
       const score = r.graded ? r.correct / r.graded : 1;
       const passed = score >= LESSON_PASS;
-      const before = useStore.getState().currentId ? useStore.getState().data[useStore.getState().currentId!].xp : 0;
+      const s0 = useStore.getState();
+      const d0 = s0.currentId ? s0.data[s0.currentId] : undefined;
+      const before = d0?.xp ?? 0;
+      const wasDone = !!d0?.lessons[lesson.id]?.completed;
+      const loot0 = d0 ? treasureOf(d0) : undefined;
       if (passed) completeLesson(lesson.id, score, lesson.xp);
       const s = useStore.getState();
-      const after = s.currentId ? s.data[s.currentId].xp : 0;
-      setResult({ r, score, passed, xp: after - before });
+      const d1 = s.currentId ? s.data[s.currentId] : undefined;
+      const after = d1?.xp ?? 0;
+      if (passed && !wasDone) markFreshChest(lesson.id);
+      setResult({ r, score, passed, xp: after - before, loot: lootGained(loot0 ?? treasureOf(d1!), d1 ? treasureOf(d1) : loot0!) });
       window.scrollTo(0, 0);
     },
     [lesson, completeLesson],
@@ -103,6 +111,7 @@ export default function LessonPage() {
           </motion.div>
 
           <ResultStats score={result.score} xp={result.xp} seconds={result.r.seconds} passed={result.passed} />
+          <LootFound loot={result.loot} />
 
           {!result.passed && <p className="rounded-2xl bg-gold-soft p-4 text-sm text-ink">{t("lesson.notPassedHint", { pct: Math.round(LESSON_PASS * 100) })}</p>}
           {result.passed && !nextInUnit && <p className="rounded-2xl bg-good-soft p-4 text-center font-semibold text-good">✅ {t("lesson.unitDone")}</p>}

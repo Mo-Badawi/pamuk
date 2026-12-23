@@ -7,6 +7,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type TKey, useT } from "@/i18n";
 import { dueCards, effectiveStreak, todayXP } from "@/lib/progress";
+import { treasureOf } from "@/lib/treasure";
+import { TreasureIcon } from "@/components/ui/TreasureIcon";
 import { useStore, useUser } from "@/lib/store";
 import { useHydrated } from "../Providers";
 import { LanguageSwitcher, Logo, ProgressRing, ThemeToggle } from "../ui/primitives";
@@ -61,6 +63,7 @@ function Stats() {
   const { t, num } = useT();
   const streak = effectiveStreak(user);
   const goal = Math.min(1, todayXP(user) / user.profile.dailyGoal);
+  const simits = treasureOf(user).simit;
   return (
     <div className="flex items-center gap-2">
       <span className="chip border-accent/30 text-accent" title={t("dashboard.streak")}>
@@ -69,6 +72,9 @@ function Stats() {
       <span className="chip border-gold/30 text-gold-ink" title="XP">
         <Zap size={14} className="fill-gold" /> {num(user.xp)}
       </span>
+      <Link href="/dashboard#treasure" className="chip min-h-9 border-[rgb(196_106_38/0.35)] text-[rgb(140_70_20)] dark:text-[rgb(230_160_95)]" title={t("treasure.title")} aria-label={`${t("treasure.simit")}: ${num(simits)}`}>
+        <TreasureIcon kind="simit" size={16} /> {num(simits)}
+      </Link>
       <span title={t("dashboard.dailyGoal")}>
         <ProgressRing value={goal} size={34} stroke={4} tone="good">
           <span className="text-[10px] font-bold">{Math.round(goal * 100)}</span>

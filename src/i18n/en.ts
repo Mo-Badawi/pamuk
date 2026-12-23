@@ -244,6 +244,11 @@ export const en = {
     deletePassword: "To delete your account, enter your password:", deleteWrong: "Wrong password. Your account was not deleted.",
     deleteFailed: "Couldn’t delete the account. Check your connection and try again.", deleted: "Your account was deleted.",
   },
+  treasure: {
+    title: "Treasure bag", found: "Treasure found!", simit: "Simit",
+    empty: "Finish lessons to fill your bag with simit and çay.",
+    how: "Every lesson gives simit (more for better scores), a perfect lesson adds a glass of çay, checkpoints add lokum, and each level’s final adds Turkish coffee, baklava and a nazar bead.",
+  },
   celebrate: { unitUnlocked: "New destination unlocked: {name}", levelComplete: "{level} complete!", goal: "Daily goal reached!" },
   notFound: { title: "Page not found", body: "This page doesn’t exist.", home: "Go home" },
 };

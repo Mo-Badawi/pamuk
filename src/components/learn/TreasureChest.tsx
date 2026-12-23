@@ -1,7 +1,11 @@
 "use client";
 
 import clsx from "clsx";
-import { useId } from "react";
+import { motion, useInView } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
+import { TreasureIcon } from "@/components/ui/TreasureIcon";
+import { sfxChest } from "@/lib/sfx";
+import { TREASURE_KINDS, type Loot } from "@/lib/treasure";
 
 export type StopState = "completed" | "current" | "unlocked" | "locked";
 
@@ -15,14 +19,61 @@ const GOLD = { fill: "#f0b429", deep: "#a86d06", shine: "#ffe08a" };
  * closed and sparkling when it is the next stop, open and full of gold once done.
  * `badge` (the lesson's emoji or an icon) sits on the chest's medallion.
  */
-export function TreasureChest({ state, badge, big, royal, glow }: { state: StopState; badge: React.ReactNode; big?: boolean; royal?: boolean; glow?: string }) {
+export function TreasureChest({
+  state,
+  badge,
+  doneBadge,
+  big,
+  royal,
+  glow,
+  opening,
+  loot,
+  onOpened,
+}: {
+  state: StopState;
+  badge: React.ReactNode;
+  /** shown on the medallion once open */
+  doneBadge?: React.ReactNode;
+  big?: boolean;
+  royal?: boolean;
+  glow?: string;
+  /** just finished: start closed, then open with an animation when scrolled into view */
+  opening?: boolean;
+  loot?: Loot;
+  onOpened?: () => void;
+}) {
   const id = useId().replace(/:/g, "");
   const w = royal ? ROYAL : WOOD;
-  const open = state === "completed";
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.7 });
+  const [phase, setPhase] = useState<"shut" | "opening" | "open">(opening ? "shut" : "open");
+  useEffect(() => {
+    if (!opening) return;
+    ref.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [opening]);
+  useEffect(() => {
+    if (!opening || !inView || phase !== "shut") return;
+    const a = setTimeout(() => {
+      setPhase("opening");
+      sfxChest();
+    }, 650);
+    return () => clearTimeout(a);
+  }, [opening, inView, phase]);
+  useEffect(() => {
+    if (phase !== "opening") return;
+    const b = setTimeout(() => {
+      setPhase("open");
+      onOpened?.();
+    }, 2200);
+    return () => clearTimeout(b);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+  const animating = phase === "opening";
+  const open = state === "completed" && phase !== "shut";
   const locked = state === "locked";
   const size = big ? "h-[6.5rem] w-[7.25rem]" : "h-[5.25rem] w-[5.85rem]";
   return (
-    <span className={clsx("relative block", size, state === "current" && "animate-bob motion-reduce:animate-none")}>
+    <span ref={ref} className={clsx("relative block", size, (state === "current" || phase === "shut") && "animate-bob motion-reduce:animate-none")}>
       {state === "current" && (
         <span aria-hidden className="absolute inset-x-1 bottom-0 h-1/2 rounded-full opacity-60 blur-xl" style={{ background: glow ?? "rgb(var(--gold))" }} />
       )}
@@ -39,7 +90,7 @@ export function TreasureChest({ state, badge, big, royal, glow }: { state: StopS
         <ellipse cx="50" cy="85" rx="38" ry="4.5" fill="#000" opacity="0.16" />
 
         {open && (
-          <>
+          <motion.g initial={animating ? { opacity: 0, scale: 0.3, y: 18 } : false} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 13, delay: 0.25 }} style={{ originX: 0.5, originY: 1 }}>
             {/* light from the gold, then the lid thrown back */}
             <ellipse cx="50" cy="30" rx="46" ry="30" fill={`url(#g${id})`} />
             <path d="M14 41 L19 9 C34 2 66 2 81 9 L86 41 Z" fill={w.inside} stroke={w.dark} strokeWidth="2.5" strokeLinejoin="round" />
@@ -54,7 +105,11 @@ export function TreasureChest({ state, badge, big, royal, glow }: { state: StopS
             </g>
             <path d="M50 22 L57 29 L50 37 L43 29 Z" fill="#e0344a" stroke="#7d1020" strokeWidth="1.5" strokeLinejoin="round" />
             <path d="M50 22 L53 29 L50 37" fill="#ff8a96" opacity="0.6" />
-          </>
+          </motion.g>
+        )}
+        {animating && (
+          /* the closed lid flying up and away */
+          <motion.path d="M10 42 V32 C10 14 26 8 50 8 C74 8 90 14 90 32 V42 Z" fill={w.lid} stroke={w.dark} strokeWidth="2.5" initial={{ y: 0, rotate: 0, opacity: 1 }} animate={{ y: -34, rotate: -24, opacity: 0 }} transition={{ duration: 0.55, ease: "easeOut" }} style={{ originX: 0, originY: 1 }} />
         )}
 
         <g clipPath={`url(#c${id})`}>
@@ -82,10 +137,43 @@ export function TreasureChest({ state, badge, big, royal, glow }: { state: StopS
             <path key={i} d={`M${x} ${y - 5} L${x + 1.4} ${y - 1.4} L${x + 5} ${y} L${x + 1.4} ${y + 1.4} L${x} ${y + 5} L${x - 1.4} ${y + 1.4} L${x - 5} ${y} L${x - 1.4} ${y - 1.4} Z`} fill={GOLD.shine} stroke={GOLD.deep} strokeWidth="0.8" className="origin-center animate-[twinkle_1.8s_ease-in-out_infinite] motion-reduce:animate-none [transform-box:fill-box]" style={{ animationDelay: `${d}s` }} />
           ))}
       </svg>
-      {/* badge on the medallion: lesson emoji / icon */}
+      {/* badge on the medallion: lesson emoji / icon, a check once open */}
       <span aria-hidden className={clsx("absolute left-1/2 top-[63.3%] grid -translate-x-1/2 -translate-y-1/2 place-items-center leading-none", big ? "text-[1.6rem]" : "text-[1.3rem]", locked && "opacity-80")}>
-        {badge}
+        {open && doneBadge ? (
+          <motion.span key="done" initial={animating ? { scale: 0 } : false} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14, delay: 0.5 }}>
+            {doneBadge}
+          </motion.span>
+        ) : (
+          badge
+        )}
       </span>
+      {animating && loot && <Burst loot={loot} />}
+    </span>
+  );
+}
+
+/** The treasure flying out of a chest as it opens. */
+function Burst({ loot }: { loot: Loot }) {
+  const items: string[] = [];
+  for (const k of TREASURE_KINDS) for (let i = 0; i < Math.min(loot[k], 4); i++) items.push(k);
+  while (items.length < 6) items.push("simit"); // a lot of simit
+  return (
+    <span aria-hidden className="pointer-events-none absolute left-1/2 top-[40%] z-20">
+      {items.slice(0, 9).map((k, i, all) => {
+        const a = (-150 + (120 * i) / Math.max(1, all.length - 1)) * (Math.PI / 180);
+        const r = 70 + (i % 3) * 16;
+        return (
+          <motion.span
+            key={i}
+            className="absolute -left-4 -top-4"
+            initial={{ x: 0, y: 0, scale: 0.3, opacity: 0, rotate: 0 }}
+            animate={{ x: [0, Math.cos(a) * r, Math.cos(a) * r * 1.15], y: [0, Math.sin(a) * r, Math.sin(a) * r + 46], scale: [0.3, 1.15, 0.9], opacity: [0, 1, 0], rotate: [0, 160, 260] }}
+            transition={{ duration: 1.5, delay: 0.3 + i * 0.05, ease: "easeOut", times: [0, 0.45, 1] }}
+          >
+            <TreasureIcon kind={k as (typeof TREASURE_KINDS)[number]} size={32} />
+          </motion.span>
+        );
+      })}
     </span>
   );
 }

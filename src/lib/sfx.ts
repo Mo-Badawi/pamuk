@@ -138,3 +138,10 @@ export function sfxFanfare() {
 export function sfxShimmer() {
   [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, i * 0.05, { vol: 0.05, dur: 0.3 }));
 }
+
+/** A chest creaking open, then the gold glittering. */
+export function sfxChest() {
+  tone(140, 0, { type: "triangle", vol: 0.08, dur: 0.28, slideTo: 210 });
+  tone(196, 0.18, { type: "triangle", vol: 0.07, dur: 0.18, slideTo: 260 });
+  [1319, 1568, 2093, 2637, 3136].forEach((f, i) => tone(f, 0.34 + i * 0.06, { vol: 0.045, dur: 0.32 }));
+}

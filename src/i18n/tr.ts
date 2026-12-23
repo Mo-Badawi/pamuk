@@ -245,6 +245,11 @@ export const tr: Dict = {
     deletePassword: "Hesabını silmek için şifreni gir:", deleteWrong: "Şifre yanlış. Hesabın silinmedi.",
     deleteFailed: "Hesap silinemedi. Bağlantını kontrol edip tekrar dene.", deleted: "Hesabın silindi.",
   },
+  treasure: {
+    title: "Hazine çantası", found: "Hazine buldun!", simit: "Simit",
+    empty: "Çantanı simit ve çayla doldurmak için dersleri bitir.",
+    how: "Her ders simit kazandırır (puan yükseldikçe daha çok), kusursuz ders bir bardak çay ekler, ara sınavlar lokum, her seviyenin bitirme sınavı da Türk kahvesi, baklava ve nazar boncuğu getirir.",
+  },
   celebrate: { unitUnlocked: "Yeni durak açıldı: {name}", levelComplete: "{level} tamamlandı!", goal: "Günlük hedefe ulaştın!" },
   notFound: { title: "Sayfa bulunamadı", body: "Bu sayfa mevcut değil.", home: "Ana sayfaya dön" },
 };

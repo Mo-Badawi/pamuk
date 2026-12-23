@@ -7,9 +7,11 @@ import Link from "next/link";
 import { Scene } from "@/components/illustrations/Scenes";
 import { TreasureChest } from "@/components/learn/TreasureChest";
 import { TreasureMap } from "@/components/learn/TreasureMap";
+import { chestOpened, freshChests, stopLoot, type Loot } from "@/lib/treasure";
+import { useState } from "react";
 import { Sarman } from "@/components/ui/Sarman";
 import { PageHeader, Pill, ProgressBar } from "@/components/ui/primitives";
-import { LESSON_BY_ID, LEVEL_INFO, ROADMAP, UNITS } from "@/content/curriculum";
+import { LESSON_BY_ID, LESSONS, LEVEL_INFO, ROADMAP, UNITS } from "@/content/curriculum";
 import { useT } from "@/i18n";
 import { checkpointPassed, checkpointUnlocked, finalId, finalUnlocked, LEVELS, lessonState, levelComplete, levelProgress, levelUnits, levelUnlocked, nextStep, unitCredited, unitProgress, unitUnlocked } from "@/lib/progress";
 import { useUser } from "@/lib/store";
@@ -40,6 +42,9 @@ function Node({
   startLabel,
   sarmanSide,
   royal,
+  opening,
+  loot,
+  onOpened,
 }: {
   href?: string;
   state: "completed" | "current" | "unlocked" | "locked";
@@ -52,6 +57,9 @@ function Node({
   startLabel?: string;
   sarmanSide?: "start" | "end";
   royal?: boolean;
+  opening?: boolean;
+  loot?: Loot;
+  onOpened?: () => void;
 }) {
   const chest = (
     <span data-stop={state} className="block">
@@ -60,7 +68,11 @@ function Node({
         big={big}
         royal={royal}
         glow={`rgb(${tone.glow})`}
-        badge={state === "locked" ? <Lock size={big ? 20 : 17} strokeWidth={2.6} className="text-white" /> : state === "completed" ? <Check size={big ? 24 : 20} strokeWidth={3.5} className="text-white" /> : emoji}
+        badge={state === "locked" ? <Lock size={big ? 20 : 17} strokeWidth={2.6} className="text-white" /> : emoji}
+        doneBadge={<Check size={big ? 24 : 20} strokeWidth={3.5} className="text-white" />}
+        opening={opening}
+        loot={loot}
+        onOpened={onOpened}
       />
     </span>
   );
@@ -104,6 +116,11 @@ export default function LearnPage() {
   const { t, loc, pct, dir } = useT();
   const step = nextStep(user);
   const flip = dir === "rtl" ? -1 : 1;
+  // chests finished since the map was last shown open with an animation (one at a time, first first)
+  const [fresh] = useState(() => freshChests());
+  const firstFresh = [...LESSONS.map((l) => l.id), ...UNITS.flatMap((u) => [u.checkpoint]), ...LEVELS.map(finalId)].find((id) => fresh.has(id));
+  const chest = (id: string, done: boolean) =>
+    done && id === firstFresh ? { opening: true, loot: stopLoot(user, id), onOpened: () => fresh.forEach((f) => chestOpened(f)) } : {};
 
   return (
     <div>
@@ -174,7 +191,7 @@ export default function LearnPage() {
                     )}
                     {!open && prev && prev.level === u.level && <p className="mt-3 rounded-2xl border-2 border-line bg-surface-2 p-3 text-sm font-semibold text-muted">🔒 {t("learn.unlockHint", { name: loc(prev.destination) })}</p>}
 
-                    <TreasureMap className="mt-6">
+                    <TreasureMap className="mt-6" scene={u.scene} city={loc(u.destination)}>
                     <div className="relative mx-auto flex max-w-md flex-col gap-7">
                       {u.lessons.map((id, i) => {
                         const l = LESSON_BY_ID[id];
@@ -192,6 +209,7 @@ export default function LearnPage() {
                             startLabel={t("learn.start")}
                             sarmanSide={st === "current" ? (off * flip > 0 ? "start" : "end") : undefined}
                             offset={off}
+                            {...chest(id, st === "completed")}
                             sub={
                               st === "completed" && best !== undefined ? (
                                 <Pill tone="good">{t("learn.best", { pct: Math.round(best * 100) })}</Pill>
@@ -213,6 +231,7 @@ export default function LearnPage() {
                         sarmanSide={cpState === "current" ? "end" : undefined}
                         big
                         royal
+                        {...chest(u.checkpoint, cpState === "completed")}
                         sub={
                           cpState === "locked" ? (
                             <span className="text-xs text-muted">{t("learn.checkpointHint")}</span>
@@ -239,6 +258,7 @@ export default function LearnPage() {
                   startLabel={t("learn.start")}
                   big
                   royal
+                  {...chest(fid, finalState === "completed")}
                   sub={finalState === "locked" ? <span className="text-xs text-muted">{t("learn.finalHint")}</span> : user.tests[fid] ? <Pill tone={user.tests[fid].passed ? "good" : "accent"}>{t("learn.best", { pct: Math.round(user.tests[fid].best * 100) })}</Pill> : null}
                 />
               </section>

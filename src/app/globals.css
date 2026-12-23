@@ -321,9 +321,23 @@ body::after {
 /* Treasure map parchment behind the learning path */
 .map-paper {
   background:
+    repeating-linear-gradient(0deg, rgb(var(--map-ink) / 0.045) 0 1px, transparent 1px 72px),
+    repeating-linear-gradient(90deg, rgb(var(--map-ink) / 0.045) 0 1px, transparent 1px 72px),
     radial-gradient(ellipse at 12% 8%, rgb(var(--map-paper-2) / 0.55), transparent 45%),
     radial-gradient(ellipse at 88% 92%, rgb(var(--map-paper-2) / 0.6), transparent 50%),
     radial-gradient(circle at 70% 30%, rgb(var(--map-paper-2) / 0.25), transparent 30%),
     rgb(var(--map-paper));
   box-shadow: inset 0 0 0 2px rgb(var(--map-ink) / 0.18), inset 0 0 48px rgb(var(--map-ink) / 0.2), 0 10px 28px -18px rgb(var(--shadow) / 0.5);
+}
+.map-ribbon {
+  background: rgb(var(--map-ink));
+  box-shadow: 0 2px 0 rgb(var(--map-ink) / 0.35);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%, 8px 50%);
+  padding-inline: 1rem;
+}
+.map-snow {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.75) 1.2px, transparent 1.6px), radial-gradient(circle, rgb(255 255 255 / 0.5) 1px, transparent 1.4px);
+  background-size: 46px 46px, 29px 29px;
+  background-position: 0 0, 13px 17px;
+  opacity: 0.55;
 }

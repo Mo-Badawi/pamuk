@@ -18,6 +18,8 @@ import { useT } from "@/i18n";
 import { checkpointUnlocked, finalUnlocked, LEVELS, lessonUnlocked, levelUnlocked } from "@/lib/progress";
 import type { UserData } from "@/lib/model";
 import { useStore, useUser } from "@/lib/store";
+import { LootFound } from "@/components/ui/TreasureBag";
+import { emptyLoot, lootGained, markFreshChest, treasureOf, type Loot } from "@/lib/treasure";
 
 const XP: Record<Test["kind"], number> = { placement: 10, checkpoint: 50, final: 150, vocabulary: 30, listening: 30, reading: 30, grammar: 30 };
 const PLACEMENT_UNIT_PASS = 0.75;
@@ -57,6 +59,7 @@ interface Outcome {
   passed: boolean;
   xp: number;
   credited?: string[];
+  loot: Loot;
 }
 
 export default function ExamPage() {
@@ -100,6 +103,7 @@ export default function ExamPage() {
           });
       } else {
         completeTest(test.id, score, passed, XP[test.kind]);
+        if (passed && !before?.tests[test.id]?.passed) markFreshChest(test.id);
         if (passed && test.kind === "checkpoint" && test.unit) {
           const idx = UNITS.findIndex((u) => u.id === test.unit);
           const next = UNITS[idx + 1];
@@ -114,7 +118,9 @@ export default function ExamPage() {
       }
       const s = useStore.getState();
       const xpAfter = s.currentId ? s.data[s.currentId].xp : 0;
-      setOutcome({ r, score, passed, xp: xpAfter - xpBefore, credited });
+      const after = s.currentId ? s.data[s.currentId] : undefined;
+      const loot = before && after ? lootGained(treasureOf(before), treasureOf(after)) : emptyLoot();
+      setOutcome({ r, score, passed, xp: xpAfter - xpBefore, credited, loot });
       window.scrollTo(0, 0);
     },
     [test, applyPlacement, completeTest, pushToast, t, loc],
@@ -156,6 +162,7 @@ export default function ExamPage() {
           </motion.div>
 
           <ResultStats score={score} xp={outcome.xp} seconds={r.seconds} passed={passed} />
+          <LootFound loot={outcome.loot} />
 
           {isPlacement && (
             <div className="card p-5">
