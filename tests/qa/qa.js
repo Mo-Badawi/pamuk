@@ -139,7 +139,7 @@ const run = (n) => !ONLY || ONLY.split(',').includes(n);
     // skip link / first tab target
     await p.goto(BASE + '/dashboard'); await p.waitForTimeout(500); await p.keyboard.press('Tab');
     const first = await p.evaluate(() => document.activeElement?.textContent?.trim().slice(0, 40));
-    ok('Keyboard', 'first Tab stop is a skip link or the logo', /skip|content|Pamuk|İçeri|المحتوى/i.test(first || ''), first);
+    ok('Keyboard', 'first Tab stop is a skip link or the logo', /skip|content|Sarman|İçeri|المحتوى/i.test(first || ''), first);
     await p.close();
   }
 

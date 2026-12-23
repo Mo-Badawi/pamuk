@@ -39,7 +39,7 @@ const boot = `(function(){try{var s=JSON.parse(localStorage.getItem('turkish-aca
 const icon = Buffer.from(readFileSync(resolve(root, "src/app/icon.png"))).toString("base64");
 
 // Home-screen app icons + manifest, served next to the HTML file.
-const manifest = {"name": "Pamuk — Learn Turkish", "short_name": "Pamuk", "description": "Learn Turkish from A0 to C2 with an Arabic, English or Turkish interface.", "display": "standalone", "orientation": "portrait", "background_color": "#fbf7f0", "theme_color": "#0a7f87", "lang": "en", "categories": ["education"], "start_url": "./", "scope": "./", "id": "./", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]};
+const manifest = {"name": "Sarman — Learn Turkish", "short_name": "Sarman", "description": "Learn Turkish from A0 to C2 with an Arabic, English or Turkish interface.", "display": "standalone", "orientation": "portrait", "background_color": "#fbf7f0", "theme_color": "#0a7f87", "lang": "en", "categories": ["education"], "start_url": "./", "scope": "./", "id": "./", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]};
 
 const html = `<!doctype html>
 <html lang="en" dir="ltr">
@@ -48,13 +48,13 @@ const html = `<!doctype html>
 <link rel="icon" type="image/png" href="data:image/png;base64,${icon}">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="application-name" content="Pamuk">
+<meta name="application-name" content="Sarman">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pamuk">
+<meta name="apple-mobile-web-app-title" content="Sarman">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pamuk — Learn Turkish</title>
+<title>Sarman — Learn Turkish</title>
 <meta name="description" content="Learn Turkish from A0 to C2 with an Arabic, English or Turkish interface.">
 <meta name="theme-color" content="#fbf7f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#010409" media="(prefers-color-scheme: dark)">

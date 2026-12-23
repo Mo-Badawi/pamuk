@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const tr: Dict = {
-  app: { name: "Pamuk", short: "P", tagline: "Türkçeyi yaşandığı gibi öğren" },
+  app: { name: "Sarman", short: "S", tagline: "Türkçeyi yaşandığı gibi öğren" },
   nav: {
     home: "Ana sayfa", dashboard: "Panel", learn: "Öğrenme yolu", vocabulary: "Kelimeler", grammar: "Dilbilgisi", speaking: "Dinleme ve konuşma",
     realLife: "Gerçek Hayatta Türkçe", review: "Tekrar", tests: "Sınavlar", achievements: "Başarılar", settings: "Ayarlar", logout: "Çıkış yap", more: "Daha fazla", learnShort: "Öğren", realLifeShort: "Gerçek hayat", menu: "Menü",
@@ -36,7 +36,7 @@ export const tr: Dict = {
     pathSubtitle: "Her durak bir ünite. Kontrol noktasını geç, yola devam et.",
     honestTitle: "Bugün neler hazır?",
     honestBody: "A1’den C2’ye altı seviyenin hepsi eksiksiz: 24 ünitede 70 tam ders, 24 kontrol noktası, 6 final sınavı, okuma sınavları, 23 gerçek hayat senaryosu, yazma görevleri, 75 dilbilgisi konusu ve sesli 862 kelime. Seslendirme cihazının seslerini kullanır; seviye rozetleri kişisel bir kayıttır, resmî bir belge değildir.",
-    footer: "Pamuk · Meraklı öğrenciler için",
+    footer: "Sarman · Meraklı öğrenciler için",
   },
   auth: {
     loginTitle: "Tekrar hoş geldin", registerTitle: "Hesap oluştur", name: "Adın", email: "E-posta", password: "Şifre",
@@ -58,7 +58,7 @@ export const tr: Dict = {
     upgradeTitle: "İlerlemeni kaydet", upgradeNote: "Bir hesap oluştur; misafir olarak öğrendiğin her şey ona taşınsın.", backToLogin: "Girişe dön",
   },
   onboarding: {
-    pamukHi: "Merhaba! Ben Pamuk, İstanbul sokaklarından turuncu bir kediyim. Haydi birlikte Türkçe öğrenelim!",
+    pamukHi: "Merhaba! Ben Sarman, İstanbul sokaklarından turuncu bir kediyim. Haydi birlikte Türkçe öğrenelim!",
     step: "Adım {a} / {b}",
     welcomeTitle: "Hoş geldin!", welcomeBody: "Türkçe yolculuğunu hazırlayalım. Bir dakikadan kısa sürer.",
     uiTitle: "Açıklamalar hangi dilde olsun?", uiBody: "İstediğin zaman değiştirebilirsin — ilerlemen korunur.",
@@ -234,7 +234,7 @@ export const tr: Dict = {
   settings: {
     title: "Profil ve Ayarlar", profile: "Profil", name: "Ad", native: "Ana dil", uiLang: "Arayüz dili", theme: "Görünüm",
     goal: "Günlük hedef (XP)", audio: "Ses", ttsRate: "Konuşma hızı", voice: "Türkçe ses", voiceAuto: "Otomatik (en iyisi)", noVoices: "Bu cihazda Türkçe ses bulunamadı.",
-    sfx: "Ses efektleri", sfxHint: "Doğru ve yanlış cevaplar, seriler ve ödüller için sesler.", pamuk: "Pamuk’un sesi", pamukHint: "Pamuk Türkçe konuşur: doğru cevapta övgü, cesaret ve selamlar.", pamukStyle: "Pamuk’un ses tarzı", pamukStyleHint: "Pamuk küçük bir kedi, bu yüzden küçük bir çocuk gibi konuşur. Derslerin sesi normal kalır.", styleKitten: "Yavru kedi", styleGirl: "Küçük kız", styleNatural: "Doğal", pamukVoice: "Pamuk’un Türkçe sesi", pamukVoiceAuto: "Otomatik", pamukVoiceHint: "Otomatik seçim, cihazında birden fazla ses varsa derslerden farklı bir ses kullanır.", volume: "Ses düzeyi", testPamuk: "Pamuk’u dinle", pamukUses: "Ses: {voice}", pamukRecorded: "Pamuk’un kendi kayıtlı sesi (her cihazda çalışır).", pamukDefault: "Bu cihazda Türkçe ses listelenmiyor; cihazın varsayılan sesi Türkçe konuşmayı deneyecek.", iosHint: "iPhone’da ses efektlerini duymak için sessiz modu (yandaki düğme) kapat.", on: "Açık", off: "Kapalı", test: "Sesi dene", data: "Verilerin", export: "İlerlememi dışa aktar (JSON)", reset: "Bütün ilerlemeyi sıfırla",
+    sfx: "Ses efektleri", sfxHint: "Doğru ve yanlış cevaplar, seriler ve ödüller için sesler.", pamuk: "Sarman’ın sesi", pamukHint: "Sarman Türkçe konuşur: doğru cevapta övgü, cesaret ve selamlar.", pamukStyle: "Sarman’ın ses tarzı", pamukStyleHint: "Sarman küçük bir kedi, bu yüzden küçük bir çocuk gibi konuşur. Derslerin sesi normal kalır.", styleKitten: "Yavru kedi", styleGirl: "Küçük kız", styleNatural: "Doğal", pamukVoice: "Sarman’ın Türkçe sesi", pamukVoiceAuto: "Otomatik", pamukVoiceHint: "Otomatik seçim, cihazında birden fazla ses varsa derslerden farklı bir ses kullanır.", volume: "Ses düzeyi", testPamuk: "Sarman’ı dinle", pamukUses: "Ses: {voice}", pamukRecorded: "Sarman’ın kendi kayıtlı sesi (her cihazda çalışır).", pamukDefault: "Bu cihazda Türkçe ses listelenmiyor; cihazın varsayılan sesi Türkçe konuşmayı deneyecek.", iosHint: "iPhone’da ses efektlerini duymak için sessiz modu (yandaki düğme) kapat.", on: "Açık", off: "Kapalı", test: "Sesi dene", data: "Verilerin", export: "İlerlememi dışa aktar (JSON)", reset: "Bütün ilerlemeyi sıfırla",
     resetConfirm: "Bu işlem bu cihazdaki ilerlemeni, kelimelerini ve başarılarını kalıcı olarak siler. Devam edilsin mi?", resetDone: "İlerleme sıfırlandı.",
     account: "Hesap", guestAccount: "Misafir profili (bu cihaz)", localAccount: "Yerel hesap (bu cihaz)", memberSince: "{date} tarihinden beri öğreniyor",
     saved: "Kaydedildi", motion: "Animasyonlar sistemindeki “hareketi azalt” ayarına uyar.",

@@ -62,7 +62,7 @@ export default function SettingsPage() {
   const [heard, setHeard] = useState<Phrase | null>(null);
 
   function exportData() {
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), app: "pamuk", version: 1, data: user }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), app: "sarman", version: 1, data: user }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

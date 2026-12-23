@@ -1,4 +1,4 @@
-# Pamuk — QA report
+# Sarman (formerly Pamuk) — QA report
 
 **Date:** 23 December 2026 · **Build:** `main` after commit "QA pass: Pamuk's voice on phones, sound settings, GitHub-black dark mode, bug fixes"
 **Scope:** the whole app (A1–C2 course, accounts, settings, Pamuk) in both builds — the Next.js app and the one-file site served from `index.html`.

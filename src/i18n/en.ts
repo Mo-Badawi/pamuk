@@ -1,6 +1,6 @@
 /** English UI strings. ar.ts and tr.ts must provide exactly the same keys (type-checked). */
 export const en = {
-  app: { name: "Pamuk", short: "P", tagline: "Learn Turkish the way it’s lived" },
+  app: { name: "Sarman", short: "S", tagline: "Learn Turkish the way it’s lived" },
   nav: {
     home: "Home", dashboard: "Dashboard", learn: "Learning path", vocabulary: "Vocabulary", grammar: "Grammar", speaking: "Listen & speak",
     realLife: "Turkish in Real Life", review: "Revision", tests: "Tests", achievements: "Achievements", settings: "Settings", logout: "Log out", more: "More", learnShort: "Learn", realLifeShort: "Real life", menu: "Menu",
@@ -35,7 +35,7 @@ export const en = {
     pathSubtitle: "Each destination is a unit. Pass its checkpoint to travel on.",
     honestTitle: "What’s available today",
     honestBody: "All six levels, A1 to C2, are complete: 70 full lessons in 24 units, 24 checkpoints, 6 final exams, reading tests, 23 real-life scenarios, writing tasks, 75 grammar topics and 862 words with audio. Speech uses your device’s voices, and level badges are a personal record, not an official qualification.",
-    footer: "Pamuk · Built for curious learners",
+    footer: "Sarman · Built for curious learners",
   },
   auth: {
     loginTitle: "Welcome back", registerTitle: "Create your account", name: "Your name", email: "Email", password: "Password",
@@ -57,7 +57,7 @@ export const en = {
     upgradeTitle: "Save your progress", upgradeNote: "Create an account and everything you’ve learned as a guest moves into it.", backToLogin: "Back to log in",
   },
   onboarding: {
-    pamukHi: "Merhaba! I’m Pamuk, a ginger cat from the streets of Istanbul. Let’s learn Turkish together!",
+    pamukHi: "Merhaba! I’m Sarman, a ginger cat from the streets of Istanbul. Let’s learn Turkish together!",
     step: "Step {a} of {b}",
     welcomeTitle: "Hoş geldin! Welcome!", welcomeBody: "Let’s set up your Turkish journey. It takes less than a minute.",
     uiTitle: "Which language should we explain things in?", uiBody: "You can change this at any time — your progress stays.",
@@ -233,7 +233,7 @@ export const en = {
   settings: {
     title: "Profile & Settings", profile: "Profile", name: "Name", native: "Native language", uiLang: "Interface language", theme: "Appearance",
     goal: "Daily goal (XP)", audio: "Sounds & audio", ttsRate: "Speech speed", voice: "Turkish voice", voiceAuto: "Automatic (best available)", noVoices: "No Turkish voices found on this device.",
-    sfx: "Sound effects", sfxHint: "Chimes for right and wrong answers, streaks and rewards.", pamuk: "Pamuk’s voice", pamukHint: "Pamuk speaks Turkish: praise when you’re right, encouragement, greetings.", pamukStyle: "Pamuk’s voice style", pamukStyleHint: "He’s a little cat, so he talks like a small child. The lessons keep their normal voice.", styleKitten: "Kitten", styleGirl: "Young girl", styleNatural: "Natural", pamukVoice: "Pamuk’s Turkish voice", pamukVoiceAuto: "Automatic", pamukVoiceHint: "Automatic picks a different voice from the lessons when your device has more than one.", volume: "Volume", testPamuk: "Hear Pamuk", pamukUses: "Voice: {voice}", pamukRecorded: "Pamuk’s own recorded voice (works on every device).", pamukDefault: "No Turkish voice is listed on this device, so its default voice will try to speak Turkish.", iosHint: "On iPhone, turn off silent mode (the switch on the side) to hear sound effects.", on: "On", off: "Off", test: "Test voice", data: "Your data", export: "Export my progress (JSON)", reset: "Reset all progress",
+    sfx: "Sound effects", sfxHint: "Chimes for right and wrong answers, streaks and rewards.", pamuk: "Sarman’s voice", pamukHint: "Sarman speaks Turkish: praise when you’re right, encouragement, greetings.", pamukStyle: "Sarman’s voice style", pamukStyleHint: "He’s a little cat, so he talks like a small child. The lessons keep their normal voice.", styleKitten: "Kitten", styleGirl: "Young girl", styleNatural: "Natural", pamukVoice: "Sarman’s Turkish voice", pamukVoiceAuto: "Automatic", pamukVoiceHint: "Automatic picks a different voice from the lessons when your device has more than one.", volume: "Volume", testPamuk: "Hear Sarman", pamukUses: "Voice: {voice}", pamukRecorded: "Sarman’s own recorded voice (works on every device).", pamukDefault: "No Turkish voice is listed on this device, so its default voice will try to speak Turkish.", iosHint: "On iPhone, turn off silent mode (the switch on the side) to hear sound effects.", on: "On", off: "Off", test: "Test voice", data: "Your data", export: "Export my progress (JSON)", reset: "Reset all progress",
     resetConfirm: "This permanently deletes your progress, words and achievements on this device. Continue?", resetDone: "Progress reset.",
     account: "Account", guestAccount: "Guest profile (this device)", localAccount: "Local account (this device)", memberSince: "Learning since {date}",
     saved: "Saved", motion: "Animations follow your system’s reduced-motion setting.",
