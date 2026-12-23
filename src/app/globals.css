@@ -33,6 +33,10 @@
   --line-strong: 214 203 182;
   --cobalt-ink: 22 56 150;
   --accent-ink: 150 26 38;
+  --map-paper: 245 230 196;
+  --map-paper-2: 232 208 160;
+  --map-ink: 120 78 34;
+  --map-sea: 30 128 140;
   --gold-deep: 196 128 0;
   --good-ink: 10 92 50;
   --bad-ink: 144 20 32;
@@ -75,6 +79,10 @@
   --line-strong: 0 0 0;
   --cobalt-ink: 31 111 235;
   --accent-ink: 176 64 60;
+  --map-paper: 33 28 21;
+  --map-paper-2: 20 17 12;
+  --map-ink: 205 168 104;
+  --map-sea: 72 170 180;
   --gold-deep: 158 106 3;
   --good-ink: 35 134 54;
   --bad-ink: 182 35 36;
@@ -308,4 +316,14 @@ body::after {
   --gull: #c9d1d9;
   --quay: #0d1117;
   --quay-edge: #30363d;
+}
+
+/* Treasure map parchment behind the learning path */
+.map-paper {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgb(var(--map-paper-2) / 0.55), transparent 45%),
+    radial-gradient(ellipse at 88% 92%, rgb(var(--map-paper-2) / 0.6), transparent 50%),
+    radial-gradient(circle at 70% 30%, rgb(var(--map-paper-2) / 0.25), transparent 30%),
+    rgb(var(--map-paper));
+  box-shadow: inset 0 0 0 2px rgb(var(--map-ink) / 0.18), inset 0 0 48px rgb(var(--map-ink) / 0.2), 0 10px 28px -18px rgb(var(--shadow) / 0.5);
 }

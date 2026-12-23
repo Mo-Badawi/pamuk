@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { Castle, Check, Lock, Star } from "lucide-react";
 import Link from "next/link";
 import { Scene } from "@/components/illustrations/Scenes";
+import { TreasureChest } from "@/components/learn/TreasureChest";
+import { TreasureMap } from "@/components/learn/TreasureMap";
 import { Sarman } from "@/components/ui/Sarman";
 import { PageHeader, Pill, ProgressBar } from "@/components/ui/primitives";
 import { LESSON_BY_ID, LEVEL_INFO, ROADMAP, UNITS } from "@/content/curriculum";
@@ -17,12 +19,12 @@ const WIND = [0, 46, 70, 46, 0, -46, -70, -46];
 
 /** Unit colours, cycling through İznik glazes: turquoise, tulip red, cobalt, saffron, emerald, pink. */
 const UNIT_TONES = [
-  { fill: "bg-brand", edge: "var(--brand-ink)", text: "text-white dark:text-[rgb(var(--bg))]" },
-  { fill: "bg-accent", edge: "var(--accent-ink)", text: "text-white dark:text-[rgb(var(--bg))]" },
-  { fill: "bg-cobalt", edge: "var(--cobalt-ink)", text: "text-white dark:text-[rgb(var(--bg))]" },
-  { fill: "bg-gold", edge: "var(--gold-deep)", text: "text-[rgb(60_38_0)]" },
-  { fill: "bg-good", edge: "var(--good-ink)", text: "text-white dark:text-[rgb(var(--bg))]" },
-  { fill: "bg-pink", edge: "var(--pink-ink)", text: "text-white dark:text-[rgb(var(--bg))]" },
+  { fill: "bg-brand", glow: "var(--brand)", edge: "var(--brand-ink)", text: "text-white dark:text-[rgb(var(--bg))]" },
+  { fill: "bg-accent", glow: "var(--accent)", edge: "var(--accent-ink)", text: "text-white dark:text-[rgb(var(--bg))]" },
+  { fill: "bg-cobalt", glow: "var(--cobalt)", edge: "var(--cobalt-ink)", text: "text-white dark:text-[rgb(var(--bg))]" },
+  { fill: "bg-gold", glow: "var(--gold)", edge: "var(--gold-deep)", text: "text-[rgb(60_38_0)]" },
+  { fill: "bg-good", glow: "var(--good)", edge: "var(--good-ink)", text: "text-white dark:text-[rgb(var(--bg))]" },
+  { fill: "bg-pink", glow: "var(--pink)", edge: "var(--pink-ink)", text: "text-white dark:text-[rgb(var(--bg))]" },
 ] as const;
 type Tone = (typeof UNIT_TONES)[number];
 
@@ -37,6 +39,7 @@ function Node({
   tone,
   startLabel,
   sarmanSide,
+  royal,
 }: {
   href?: string;
   state: "completed" | "current" | "unlocked" | "locked";
@@ -48,26 +51,17 @@ function Node({
   tone: Tone;
   startLabel?: string;
   sarmanSide?: "start" | "end";
+  royal?: boolean;
 }) {
-  const live = state === "current" || state === "unlocked";
-  const circle = (
-    <span
-      className={clsx(
-        "tile3d relative grid place-items-center rounded-full text-3xl",
-        big ? "h-[5.5rem] w-[5.5rem]" : "h-[4.5rem] w-[4.5rem]",
-        state === "completed" && "bg-gold [--edge:var(--gold-deep)]",
-        live && tone.fill,
-        state === "locked" && "bg-surface-2 [--edge:var(--line-strong)]",
-        state === "current" && "ring-[6px] ring-offset-4 ring-offset-[rgb(var(--bg))] [--tw-ring-color:rgb(var(--line))]",
-      )}
-      style={live ? ({ "--edge": tone.edge } as React.CSSProperties) : undefined}
-    >
-      <span className={clsx("drop-shadow-sm", state === "locked" && "opacity-50 grayscale")}>{state === "locked" ? <Lock size={28} className="text-muted" /> : emoji}</span>
-      {state === "completed" && (
-        <span className="absolute -bottom-1 -end-1 grid h-7 w-7 place-items-center rounded-full border-2 border-[rgb(var(--bg))] bg-good text-white dark:text-[rgb(var(--bg))]">
-          <Check size={15} strokeWidth={3.5} />
-        </span>
-      )}
+  const chest = (
+    <span data-stop={state} className="block">
+      <TreasureChest
+        state={state}
+        big={big}
+        royal={royal}
+        glow={`rgb(${tone.glow})`}
+        badge={state === "locked" ? <Lock size={big ? 20 : 17} strokeWidth={2.6} className="text-white" /> : state === "completed" ? <Check size={big ? 24 : 20} strokeWidth={3.5} className="text-white" /> : emoji}
+      />
     </span>
   );
   const body = (
@@ -78,8 +72,8 @@ function Node({
           <span aria-hidden className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-e-2 border-line bg-surface" />
         </span>
       )}
-      {circle}
-      <span className={clsx("max-w-44 text-sm font-extrabold leading-tight", state === "locked" && "text-muted")}>{title}</span>
+      {chest}
+      <span className={clsx("max-w-44 rounded-lg bg-[rgb(var(--map-paper)/0.85)] px-2 py-0.5 text-sm font-extrabold leading-tight", state === "locked" && "text-muted")}>{title}</span>
       {sub}
     </span>
   );
@@ -180,7 +174,8 @@ export default function LearnPage() {
                     )}
                     {!open && prev && prev.level === u.level && <p className="mt-3 rounded-2xl border-2 border-line bg-surface-2 p-3 text-sm font-semibold text-muted">🔒 {t("learn.unlockHint", { name: loc(prev.destination) })}</p>}
 
-                    <div className="relative mx-auto mt-8 flex max-w-md flex-col gap-7 pb-4">
+                    <TreasureMap className="mt-6">
+                    <div className="relative mx-auto flex max-w-md flex-col gap-7">
                       {u.lessons.map((id, i) => {
                         const l = LESSON_BY_ID[id];
                         const st = lessonState(user, l);
@@ -210,13 +205,14 @@ export default function LearnPage() {
                       <Node
                         href={`/exam/${u.checkpoint}`}
                         state={cpState}
-                        emoji={<Castle size={34} className={cpState === "completed" ? "text-[rgb(60_38_0)]" : tone.text} />}
+                        emoji={<Castle size={24} strokeWidth={2.4} className="text-[rgb(110_62_0)]" />}
                         title={t("learn.checkpoint")}
                         offset={0}
                         tone={tone}
                         startLabel={t("learn.start")}
                         sarmanSide={cpState === "current" ? "end" : undefined}
                         big
+                        royal
                         sub={
                           cpState === "locked" ? (
                             <span className="text-xs text-muted">{t("learn.checkpointHint")}</span>
@@ -226,6 +222,7 @@ export default function LearnPage() {
                         }
                       />
                     </div>
+                    </TreasureMap>
                   </div>
                 </section>
               );
@@ -241,6 +238,7 @@ export default function LearnPage() {
                   tone={UNIT_TONES[3]}
                   startLabel={t("learn.start")}
                   big
+                  royal
                   sub={finalState === "locked" ? <span className="text-xs text-muted">{t("learn.finalHint")}</span> : user.tests[fid] ? <Pill tone={user.tests[fid].passed ? "good" : "accent"}>{t("learn.best", { pct: Math.round(user.tests[fid].best * 100) })}</Pill> : null}
                 />
               </section>
