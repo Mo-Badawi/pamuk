@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { AnimatePresence, type MotionValue, motion, useAnimationControls, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
 import { meow, pamukTapSound, purr } from "@/lib/sfx";
-import { PAMUK_BODY, PAMUK_TAIL } from "./pamuk-art";
+import { PAMUK_BODY, PAMUK_PAW, PAMUK_PAW_BOX, PAMUK_TAIL, PAMUK_WRIST } from "./pamuk-art";
 
 /**
  * Pamuk, the Turkish Academy mascot: a ginger tabby Istanbul cat in a red fez
@@ -188,7 +188,7 @@ export function Pamuk({
   const sway = !loop
     ? undefined
     : shown === "wave"
-      ? { animate: { rotate: [-3, 3] }, transition: { duration: 0.55, repeat: Infinity, repeatType: "mirror" as const, ease: "easeInOut" as const } }
+      ? { animate: { rotate: [-1.5, 1.5] }, transition: { duration: 0.9, repeat: Infinity, repeatType: "mirror" as const, ease: "easeInOut" as const } }
       : shown === "think"
         ? { animate: { rotate: [0, 4, 3, 4] }, transition: { duration: 2.4, repeat: Infinity, repeatType: "mirror" as const } }
         : shown === "sad"
@@ -233,6 +233,22 @@ export function Pamuk({
               <image href={PAMUK_TAIL} width={VW} height={VH} />
             </g>
             <image href={PAMUK_BODY} width={VW} height={VH} />
+            {/* the paw waves from the wrist: all the time when waving, now and then when happy */}
+            <g
+              style={{ transformOrigin: `${PAMUK_WRIST.x}px ${PAMUK_WRIST.y}px` }}
+              className={clsx(
+                loop &&
+                  (shown === "wave"
+                    ? "animate-[pawWave_0.9s_ease-in-out_infinite]"
+                    : shown === "cheer"
+                      ? "animate-[pawWave_0.5s_ease-in-out_infinite]"
+                      : shown === "happy"
+                        ? "animate-[pawHi_4.5s_ease-in-out_infinite]"
+                        : undefined),
+              )}
+            >
+              <image href={PAMUK_PAW} x={PAMUK_PAW_BOX.x} y={PAMUK_PAW_BOX.y} width={PAMUK_PAW_BOX.w} height={PAMUK_PAW_BOX.h} preserveAspectRatio="none" />
+            </g>
             <Eye i={0} shown={shown} clip={`${id}-eye`} loop={loop} px={pxArt} py={pyArt} />
             <Eye i={1} shown={shown} clip={`${id}-eye`} loop={loop} px={pxArt} py={pyArt} />
             {shown === "sad" && (
