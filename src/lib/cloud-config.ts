@@ -18,7 +18,7 @@
  * "mo-badawi.github.io" repository, files under /__/auth/ and /__/firebase/).
  * Turn on only once those files are online.
  */
-const OWN_AUTH_HELPER = { host: "mo-badawi.github.io", live: false };
+const OWN_AUTH_HELPER = { host: "mo-badawi.github.io", live: true };
 const authDomain =
   OWN_AUTH_HELPER.live && typeof window !== "undefined" && window.location.hostname === OWN_AUTH_HELPER.host ? OWN_AUTH_HELPER.host : "sarman-app.firebaseapp.com";
 

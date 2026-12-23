@@ -36,6 +36,8 @@ Progression: lessons unlock in order; a unit's checkpoint (70%) unlocks the next
 
 ## Accounts and cloud sync (Firebase)
 
+Firebase project: `sarman-app`. Google sign-in runs through Firebase's sign-in helper served from the app's own site (repository `mo-badawi.github.io`, files under `/__/auth/`; see `OWN_AUTH_HELPER` in `src/lib/cloud-config.ts`) so it also works in the iPhone home-screen app. Its Google OAuth client lists `https://mo-badawi.github.io/__/auth/handler/` (and without the slash) as authorized redirect URIs.
+
 Without configuration, accounts live only in the browser (salted SHA-256 hashes in localStorage). With the Firebase project connected (`src/lib/cloud-config.ts`):
 
 - sign-up with email and password or **Continue with Google**, log in, "Forgot your password?" and delete account (Settings). Firebase sends the verification and password-reset emails itself; no SMTP service is needed;
