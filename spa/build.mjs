@@ -34,7 +34,7 @@ const js = out.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 
 const boot = `(function(){try{var s=JSON.parse(localStorage.getItem('turkish-academy-v1')||'{}').state||{};var p=s.prefs||{};var l=p.locale||'en';var t=p.theme||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.lang=l;e.dir=l==='ar'?'rtl':'ltr';e.dataset.theme=d?'dark':'light';}catch(_){}})();`;
 
-const icon = Buffer.from(readFileSync(resolve(root, "src/app/icon.svg"))).toString("base64");
+const icon = Buffer.from(readFileSync(resolve(root, "src/app/icon.png"))).toString("base64");
 
 // Home-screen app icons + manifest, served next to the HTML file.
 const manifest = {"name": "Turkish Academy", "short_name": "Turkish Academy", "description": "Learn Turkish from A0 to C2 with an Arabic, English or Turkish interface.", "display": "standalone", "orientation": "portrait", "background_color": "#fbf7f0", "theme_color": "#0a7f87", "lang": "en", "categories": ["education"], "start_url": "./", "scope": "./", "id": "./", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]};
@@ -43,7 +43,7 @@ const html = `<!doctype html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${icon}">
+<link rel="icon" type="image/png" href="data:image/png;base64,${icon}">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="application-name" content="Turkish Academy">

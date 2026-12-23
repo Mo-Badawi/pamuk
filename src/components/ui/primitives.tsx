@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Pamuk } from "./Pamuk";
+import { PAMUK_LOGO } from "./logo-data";
 import { motion } from "framer-motion";
 import { Languages, Moon, Snail, Sun, SunMoon, Volume2 } from "lucide-react";
 import { Fragment, useId, useState } from "react";
@@ -153,7 +153,8 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   const { t } = useT();
   return (
     <span className="inline-flex items-center gap-2.5">
-      <Pamuk mood="wave" size={40} still interactive={false} className="-my-1" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- inline artwork, also used by the single-file build */}
+      <img src={PAMUK_LOGO} alt="" width={36} height={44} className="-my-1.5 h-11 w-9 shrink-0 select-none object-contain" draggable={false} />
       {!compact && <span className="font-display text-lg font-semibold tracking-tight">{t("app.name")}</span>}
     </span>
   );
