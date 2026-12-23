@@ -155,7 +155,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <span className="inline-flex items-center gap-2.5">
       {/* eslint-disable-next-line @next/next/no-img-element -- inline artwork, also used by the single-file build */}
       <img src={PAMUK_LOGO} alt="" width={36} height={44} className="-my-1.5 h-11 w-9 shrink-0 select-none object-contain" draggable={false} />
-      {!compact && <span className="font-display text-lg font-semibold tracking-tight">{t("app.name")}</span>}
+      {!compact && <span dir="ltr" className="font-display text-xl font-extrabold tracking-tight text-brand">{t("app.name")}</span>}
     </span>
   );
 }

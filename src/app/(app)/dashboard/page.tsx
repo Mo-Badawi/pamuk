@@ -108,7 +108,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Pamuk mood="wave" size={88} className="hidden sm:block" />
+        <Pamuk mood="wave" size={84} greet className="shrink-0" />
         <div className="min-w-0">
         <h1 className="h-display flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl sm:text-4xl">
           <span>

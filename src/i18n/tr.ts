@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const tr: Dict = {
-  app: { name: "Türkçe Akademisi", short: "TA", tagline: "Türkçeyi yaşandığı gibi öğren" },
+  app: { name: "Pamuk", short: "P", tagline: "Türkçeyi yaşandığı gibi öğren" },
   nav: {
     home: "Ana sayfa", dashboard: "Panel", learn: "Öğrenme yolu", vocabulary: "Kelimeler", grammar: "Dilbilgisi", speaking: "Dinleme ve konuşma",
     realLife: "Gerçek Hayatta Türkçe", review: "Tekrar", tests: "Sınavlar", achievements: "Başarılar", settings: "Ayarlar", logout: "Çıkış yap", more: "Daha fazla", learnShort: "Öğren", realLifeShort: "Gerçek hayat", menu: "Menü",
@@ -36,7 +36,7 @@ export const tr: Dict = {
     pathSubtitle: "Her durak bir ünite. Kontrol noktasını geç, yola devam et.",
     honestTitle: "Bugün neler hazır?",
     honestBody: "A1’den C2’ye altı seviyenin hepsi eksiksiz: 24 ünitede 70 tam ders, 24 kontrol noktası, 6 final sınavı, okuma sınavları, 23 gerçek hayat senaryosu, yazma görevleri, 75 dilbilgisi konusu ve sesli 862 kelime. Seslendirme cihazının seslerini kullanır; seviye rozetleri kişisel bir kayıttır, resmî bir belge değildir.",
-    footer: "Türkçe Akademisi · Meraklı öğrenciler için",
+    footer: "Pamuk · Meraklı öğrenciler için",
   },
   auth: {
     loginTitle: "Tekrar hoş geldin", registerTitle: "Hesap oluştur", name: "Adın", email: "E-posta", password: "Şifre",
@@ -234,7 +234,7 @@ export const tr: Dict = {
   settings: {
     title: "Profil ve Ayarlar", profile: "Profil", name: "Ad", native: "Ana dil", uiLang: "Arayüz dili", theme: "Görünüm",
     goal: "Günlük hedef (XP)", audio: "Ses", ttsRate: "Konuşma hızı", voice: "Türkçe ses", voiceAuto: "Otomatik (en iyisi)", noVoices: "Bu cihazda Türkçe ses bulunamadı.",
-    sfx: "Ses efektleri", test: "Sesi dene", data: "Verilerin", export: "İlerlememi dışa aktar (JSON)", reset: "Bütün ilerlemeyi sıfırla",
+    sfx: "Ses efektleri ve Pamuk’un sesi", test: "Sesi dene", data: "Verilerin", export: "İlerlememi dışa aktar (JSON)", reset: "Bütün ilerlemeyi sıfırla",
     resetConfirm: "Bu işlem bu cihazdaki ilerlemeni, kelimelerini ve başarılarını kalıcı olarak siler. Devam edilsin mi?", resetDone: "İlerleme sıfırlandı.",
     account: "Hesap", guestAccount: "Misafir profili (bu cihaz)", localAccount: "Yerel hesap (bu cihaz)", memberSince: "{date} tarihinden beri öğreniyor",
     saved: "Kaydedildi", motion: "Animasyonlar sistemindeki “hareketi azalt” ayarına uyar.",

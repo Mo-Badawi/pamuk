@@ -3,11 +3,12 @@
 import clsx from "clsx";
 import { AnimatePresence, type MotionValue, motion, useAnimationControls, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
-import { meow, pamukTapSound, purr } from "@/lib/sfx";
+import { useT } from "@/i18n";
+import { greetingPhrase, type Phrase, pamukSay, pamukSpeak } from "@/lib/pamuk-voice";
 import { PAMUK_BODY, PAMUK_PAW, PAMUK_PAW_BOX, PAMUK_TAIL, PAMUK_WRIST } from "./pamuk-art";
 
 /**
- * Pamuk, the Turkish Academy mascot: a ginger tabby Istanbul cat in a red fez
+ * Pamuk, the mascot of the Pamuk app: a ginger tabby Istanbul cat in a red fez
  * with a black tassel and a patterned red scarf, carrying a little red book.
  *
  * Drawn from the original artwork (two layers: body and a wagging tail) with
@@ -84,15 +85,21 @@ export function Pamuk({
   sound,
   interactive = true,
   still = false,
+  greet = false,
+  showBubble = true,
 }: {
   mood?: PamukMood;
   /** Roughly the height in px (the artwork is a little taller than wide). */
   size?: number;
   className?: string;
   title?: string;
-  /** Play Pamuk's voice when this mood appears. */
+  /** Pamuk says something (in Turkish) when this mood appears. */
   sound?: boolean;
-  /** Tap or click Pamuk for a meow; pet five times for a purr. */
+  /** Say the time-of-day greeting ("Günaydın!") once per visit. */
+  greet?: boolean;
+  /** Show what Pamuk says in a speech bubble above him. */
+  showBubble?: boolean;
+  /** Tap or click Pamuk to hear him talk; pet him five times for hearts. */
   interactive?: boolean;
   /** No animation at all (logos, icons). */
   still?: boolean;
@@ -145,18 +152,46 @@ export function Pamuk({
     };
   }, [reduce, closedEyes, px, py]);
 
-  // Pamuk's voice when the mood appears.
+  // What Pamuk is saying: shown in a bubble and spoken in Turkish.
+  const { locale } = useT();
+  const [bubble, setBubble] = useState<{ p: Phrase; k: number } | null>(null);
+  const bubbleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  function show(p: Phrase, ms = 2400) {
+    setBubble({ p, k: Date.now() });
+    clearTimeout(bubbleTimer.current);
+    bubbleTimer.current = setTimeout(() => setBubble(null), ms);
+  }
+
   useEffect(() => {
     if (!sound) return;
-    if (mood === "cheer") {
-      meow("happy", 0.15);
-      purr(1.4, 0.75);
-    } else if (mood === "sad") meow("sad", 0.25);
-    else if (mood === "wave") meow("hello", 0.1);
-    else if (mood === "think") meow("curious", 0.1);
+    const kind = mood === "cheer" ? "pass" : mood === "sad" ? "wrong" : mood === "wave" ? "hello" : mood === "think" ? "retry" : null;
+    if (kind) show(pamukSay(kind, { delay: 0.2 }));
   }, [mood, sound]);
 
-  useEffect(() => () => clearTimeout(tapTimer.current), []);
+  useEffect(() => {
+    if (!greet) return;
+    try {
+      if (sessionStorage.getItem("pamuk-greeted")) return;
+      sessionStorage.setItem("pamuk-greeted", "1");
+    } catch {
+      /* private mode: greet anyway */
+    }
+    const p = greetingPhrase();
+    const t = setTimeout(() => {
+      show(p, 3600);
+      setJump((j) => j + 1);
+      pamukSpeak(p);
+    }, 500);
+    return () => clearTimeout(t);
+  }, [greet]);
+
+  useEffect(
+    () => () => {
+      clearTimeout(tapTimer.current);
+      clearTimeout(bubbleTimer.current);
+    },
+    [],
+  );
 
   function onTap(e: React.PointerEvent) {
     if (!interactive) return;
@@ -164,10 +199,8 @@ export function Pamuk({
     const now = Date.now();
     pets.current = [...pets.current.filter((t) => now - t < 2500), now];
     const petted = pets.current.length >= 5;
-    if (petted) {
-      pets.current = [];
-      purr(2);
-    } else pamukTapSound();
+    if (petted) pets.current = [];
+    show(pamukSay(petted ? "pet" : "hello"));
     setJump((j) => j + 1);
     setTapMood("cheer");
     clearTimeout(tapTimer.current);
@@ -285,6 +318,27 @@ export function Pamuk({
           </g>
         )}
       </svg>
+      <span className="pointer-events-none absolute bottom-[92%] start-[8%] z-20">
+        <AnimatePresence mode="wait">
+          {bubble && showBubble && (
+            <motion.span
+              key={bubble.k}
+              role="status"
+              className="relative block w-max min-w-[5.5rem] max-w-[14rem] rounded-2xl border-2 border-line bg-surface px-3 py-1.5 text-center leading-tight shadow-edge"
+              initial={{ opacity: 0, y: 8, scale: 0.8 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 420, damping: 24 }}
+            >
+              <span lang="tr" dir="ltr" className="block font-extrabold text-brand">
+                {bubble.p.tr}
+              </span>
+              {locale !== "tr" && <span className="block text-xs font-semibold text-muted">{locale === "ar" ? bubble.p.ar : bubble.p.en}</span>}
+              <span aria-hidden className="absolute -bottom-[7px] h-3 w-3 rotate-45 border-b-2 border-e-2 border-line bg-surface" style={{ insetInlineStart: Math.max(10, width * 0.42 - 6) }} />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </span>
       <AnimatePresence>
         {hearts.map((h) => (
           <motion.span
@@ -309,7 +363,7 @@ export function Pamuk({
 export function PamukSays({ mood = "happy", size = 96, children, className, sound }: { mood?: PamukMood; size?: number; children: React.ReactNode; className?: string; sound?: boolean }) {
   return (
     <div className={clsx("flex items-end gap-3", className)}>
-      <Pamuk mood={mood} size={size} sound={sound} />
+      <Pamuk mood={mood} size={size} sound={sound} showBubble={false} />
       <div className="relative mb-6 rounded-2xl border-2 border-line bg-surface px-4 py-3 font-bold shadow-edge">
         <span aria-hidden className="absolute -start-2 bottom-4 h-4 w-4 rotate-45 border-b-2 border-s-2 border-line bg-surface rtl:-rotate-45" />
         {children}

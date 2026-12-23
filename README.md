@@ -1,4 +1,4 @@
-# Turkish Academy
+# Pamuk — Learn Turkish
 
 An interactive Turkish course from A0 to C2 (all six CEFR levels complete) with an Arabic (RTL), English or Turkish interface. Turkish is always the language being learned.
 

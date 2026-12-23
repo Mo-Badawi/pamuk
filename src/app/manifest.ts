@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-/** Web app manifest: lets phones install Turkish Academy with Pamuk as its icon. */
+/** Web app manifest: lets phones install Pamuk with Pamuk as its icon. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    "name": "Turkish Academy",
-    "short_name": "Turkish Academy",
+    "name": "Pamuk — Learn Turkish",
+    "short_name": "Pamuk",
     "description": "Learn Turkish from A0 to C2 with an Arabic, English or Turkish interface.",
     "display": "standalone",
     "orientation": "portrait",

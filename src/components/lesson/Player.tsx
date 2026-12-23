@@ -5,7 +5,8 @@ import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Exercise, L10n, Step } from "@/content/types";
 import { useT } from "@/i18n";
-import { meow, sfxCombo, sfxTap } from "@/lib/sfx";
+import { pamukSay } from "@/lib/pamuk-voice";
+import { sfxCombo, sfxTap } from "@/lib/sfx";
 import { chime, stopSpeaking } from "@/lib/speech";
 import { useStore, useUser } from "@/lib/store";
 import { ExerciseView, FeedbackPanel } from "../exercises/ExerciseView";
@@ -119,11 +120,11 @@ export function Player({
     setCombo(next);
     if (user?.settings.sfx) {
       chime(correct ? "good" : "bad");
-      if (!correct) meow("sad", 0.32);
+      if (!correct) pamukSay("wrong", { delay: 0.35 });
       else if (next !== combo && (next === 3 || next === 5 || next % 5 === 0)) {
         sfxCombo(next);
-        meow("happy", 0.4);
-      }
+        pamukSay("combo", { delay: 0.45 });
+      } else pamukSay("correct", { delay: 0.3 });
     }
     setInfo(inf);
     setStatus(correct ? "correct" : "wrong");

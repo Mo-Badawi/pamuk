@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { ACHIEVEMENTS } from "@/content/achievements";
 import { useT } from "@/i18n";
-import { mrrp, sfxShimmer } from "@/lib/sfx";
+import { pamukSay } from "@/lib/pamuk-voice";
+import { sfxShimmer } from "@/lib/sfx";
 import { chime } from "@/lib/speech";
 import { useStore, useUser } from "@/lib/store";
 
@@ -21,7 +22,7 @@ export function Toaster() {
     if (!latest || !user?.settings.sfx) return;
     if (latest.kind === "achievement") {
       sfxShimmer();
-      mrrp(0.35);
+      pamukSay("achievement", { delay: 0.35 });
     }
     else if (latest.kind === "goal") chime("level");
   }, [latestId]);

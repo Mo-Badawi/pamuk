@@ -1,6 +1,6 @@
 /** English UI strings. ar.ts and tr.ts must provide exactly the same keys (type-checked). */
 export const en = {
-  app: { name: "Turkish Academy", short: "TA", tagline: "Learn Turkish the way it’s lived" },
+  app: { name: "Pamuk", short: "P", tagline: "Learn Turkish the way it’s lived" },
   nav: {
     home: "Home", dashboard: "Dashboard", learn: "Learning path", vocabulary: "Vocabulary", grammar: "Grammar", speaking: "Listen & speak",
     realLife: "Turkish in Real Life", review: "Revision", tests: "Tests", achievements: "Achievements", settings: "Settings", logout: "Log out", more: "More", learnShort: "Learn", realLifeShort: "Real life", menu: "Menu",
@@ -35,7 +35,7 @@ export const en = {
     pathSubtitle: "Each destination is a unit. Pass its checkpoint to travel on.",
     honestTitle: "What’s available today",
     honestBody: "All six levels, A1 to C2, are complete: 70 full lessons in 24 units, 24 checkpoints, 6 final exams, reading tests, 23 real-life scenarios, writing tasks, 75 grammar topics and 862 words with audio. Speech uses your device’s voices, and level badges are a personal record, not an official qualification.",
-    footer: "Turkish Academy · Built for curious learners",
+    footer: "Pamuk · Built for curious learners",
   },
   auth: {
     loginTitle: "Welcome back", registerTitle: "Create your account", name: "Your name", email: "Email", password: "Password",
@@ -233,7 +233,7 @@ export const en = {
   settings: {
     title: "Profile & Settings", profile: "Profile", name: "Name", native: "Native language", uiLang: "Interface language", theme: "Appearance",
     goal: "Daily goal (XP)", audio: "Audio", ttsRate: "Speech speed", voice: "Turkish voice", voiceAuto: "Automatic (best available)", noVoices: "No Turkish voices found on this device.",
-    sfx: "Sound effects", test: "Test voice", data: "Your data", export: "Export my progress (JSON)", reset: "Reset all progress",
+    sfx: "Sound effects & Pamuk’s voice", test: "Test voice", data: "Your data", export: "Export my progress (JSON)", reset: "Reset all progress",
     resetConfirm: "This permanently deletes your progress, words and achievements on this device. Continue?", resetDone: "Progress reset.",
     account: "Account", guestAccount: "Guest profile (this device)", localAccount: "Local account (this device)", memberSince: "Learning since {date}",
     saved: "Saved", motion: "Animations follow your system’s reduced-motion setting.",

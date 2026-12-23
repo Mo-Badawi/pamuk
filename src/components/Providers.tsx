@@ -1,5 +1,6 @@
 "use client";
 
+import { setPamukVoice } from "@/lib/pamuk-voice";
 import { MotionConfig } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { RTL } from "@/i18n";
@@ -48,8 +49,11 @@ function DocumentSync() {
 
 /** Keep the sound-effects switch in step with the signed-in learner's setting. */
 function SfxSync() {
-  const on = useUser()?.settings.sfx ?? true;
+  const user = useUser();
+  const on = user?.settings.sfx ?? true;
+  const voice = user?.settings.voiceURI;
   useEffect(() => setSfxEnabled(on), [on]);
+  useEffect(() => setPamukVoice(voice), [voice]);
   return null;
 }
 

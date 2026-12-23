@@ -5,13 +5,13 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: { default: "Turkish Academy — Learn Turkish from A1", template: "%s · Turkish Academy" },
+  title: { default: "Pamuk — Learn Turkish", template: "%s · Pamuk" },
   description:
     "An immersive Turkish course for Arabic and English speakers: real A1 lessons, native-language grammar explanations, audio on every word, spaced repetition and real-life conversations.",
   keywords: ["learn Turkish", "Turkish course", "تعلم اللغة التركية", "Türkçe öğren", "Turkish for Arabic speakers", "A1 Turkish"],
-  applicationName: "Turkish Academy",
-  appleWebApp: { capable: true, title: "Turkish Academy", statusBarStyle: "default" },
-  openGraph: { title: "Turkish Academy", description: "Learn Turkish from zero with interactive lessons, audio and real-life scenarios.", type: "website" },
+  applicationName: "Pamuk",
+  appleWebApp: { capable: true, title: "Pamuk", statusBarStyle: "default" },
+  openGraph: { title: "Pamuk — Learn Turkish", description: "Learn Turkish from zero with interactive lessons, audio and real-life scenarios.", type: "website" },
 };
 
 export const viewport: Viewport = {

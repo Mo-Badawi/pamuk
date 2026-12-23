@@ -1,5 +1,5 @@
 /**
- * Content model for Turkish Academy.
+ * Content model for the Pamuk app.
  *
  * All educational content lives in /src/content as typed data. UI components
  * never contain lesson text. Turkish is always the target language; the
