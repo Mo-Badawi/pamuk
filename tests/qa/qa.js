@@ -54,7 +54,7 @@ const run = (n) => !ONLY || ONLY.split(',').includes(n);
     const p = await b.newPage(); const errs = errorsOf(p);
     await account(p, { patch: { settings: { ttsRate: 0.9, sfx: true } } });
     await p.goto(BASE + '/settings'); await p.waitForTimeout(1000);
-    ok('Robustness', 'older saved settings (no Pamuk/volume fields) load with defaults', (await p.locator('text=Volume (100%)').count()) === 1 && errs.length === 0, errs);
+    ok('Robustness', 'older saved settings (no Sarman/volume fields) load with defaults', (await p.locator('text=Volume (100%)').count()) === 1 && errs.length === 0, errs);
     // very long name
     await p.evaluate((K) => { const s = JSON.parse(localStorage.getItem(K)); s.state.data[s.state.currentId].profile.name = 'Muhammad-Abdulrahman-Al-Badawi-Superlongname-Withoutspaces'; localStorage.setItem(K, JSON.stringify(s)); }, KEY);
     for (const w of [320, 390]) {
@@ -99,7 +99,7 @@ const run = (n) => !ONLY || ONLY.split(',').includes(n);
     const p = await b.newPage(); const errs = errorsOf(p);
     await account(p);
     await p.goto(BASE + '/this-page-does-not-exist'); await p.waitForTimeout(800);
-    ok('Navigation', 'unknown page shows the friendly 404 with Pamuk', (await p.locator('[data-pamuk]').count()) > 0 && (await p.getByRole('link').count()) > 0);
+    ok('Navigation', 'unknown page shows the friendly 404 with Sarman', (await p.locator('[data-sarman]').count()) > 0 && (await p.getByRole('link').count()) > 0);
     for (const path of ['/lesson/nope', '/exam/nope', '/grammar/nope', '/real-life/nope', '/tests/writing/nope']) {
       await p.goto(BASE + path); await p.waitForTimeout(800);
       ok('Navigation', `bad link ${path} doesn't crash`, !(await p.locator('text=/Application error/i').count()) && (await p.getByRole('link').count()) > 0);

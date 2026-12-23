@@ -9,7 +9,7 @@ import { LanguageSwitcher, Logo, ThemeToggle } from "@/components/ui/primitives"
 import { useT } from "@/i18n";
 import { cloudEnabled, cloudRequestReset } from "@/lib/cloud";
 import { useAccount, useStore, useUser } from "@/lib/store";
-import { Pamuk } from "@/components/ui/Pamuk";
+import { Sarman } from "@/components/ui/Sarman";
 
 type Mode = "login" | "register" | "forgot";
 
@@ -105,7 +105,7 @@ function AuthForm() {
           <Logo />
         </Link>
         <div aria-hidden className="relative z-10 -mb-4 flex justify-center">
-          <Pamuk mood={mode === "register" ? "cheer" : "wave"} size={92} />
+          <Sarman mood={mode === "register" ? "cheer" : "wave"} size={92} />
         </div>
         <div className="card p-6 sm:p-8">
           <>

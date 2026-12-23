@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useHydrated } from "@/components/Providers";
 import { Scene } from "@/components/illustrations/Scenes";
 import { Skyline } from "@/components/illustrations/Skyline";
-import { Pamuk } from "@/components/ui/Pamuk";
+import { Sarman } from "@/components/ui/Sarman";
 import { AudioButton, LanguageSwitcher, Logo, ThemeToggle, Tr } from "@/components/ui/primitives";
 import { LEVEL_INFO, ROADMAP, UNITS } from "@/content/curriculum";
 import { useT } from "@/i18n";
@@ -76,14 +76,14 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* Hero: Istanbul from the water, with Pamuk on the quay */}
+      {/* Hero: Istanbul from the water, with Sarman on the quay */}
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 lg:grid-cols-2 lg:py-16">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative order-2 lg:order-1">
           <div className="overflow-hidden rounded-[2rem] border-2 border-line shadow-edge">
             <Skyline />
           </div>
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25, type: "spring", stiffness: 220, damping: 14 }} className="absolute -bottom-8 start-2 sm:-bottom-10 sm:start-6">
-            <Pamuk mood="wave" size={196} className="scale-[0.78] sm:scale-100 ltr:origin-bottom-left rtl:origin-bottom-right" />
+            <Sarman mood="wave" size={196} className="scale-[0.78] sm:scale-100 ltr:origin-bottom-left rtl:origin-bottom-right" />
           </motion.div>
         </motion.div>
         <div className="order-1 text-center lg:order-2 lg:text-start">
@@ -166,7 +166,7 @@ export default function Landing() {
 
       {/* Final call to action */}
       <section className="mx-4 mb-10 overflow-hidden rounded-[2rem] bg-brand px-6 py-10 text-center text-white sm:mx-auto sm:max-w-4xl dark:text-[rgb(var(--bg))]">
-        <Pamuk mood="cheer" size={160} className="mx-auto" />
+        <Sarman mood="cheer" size={160} className="mx-auto" />
         <h2 className="h-display mt-3 text-3xl sm:text-4xl">{t("landing.title")}</h2>
         <Link href={startHref} className="btn mt-6 h-14 bg-white px-10 text-base text-brand-ink [--edge:var(--brand-ink)] hover:brightness-95 dark:bg-[rgb(var(--bg))] dark:text-brand">
           {signedIn ? t("dashboard.continueLearning") : t("landing.ctaStart")}

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { ACHIEVEMENTS } from "@/content/achievements";
 import { useT } from "@/i18n";
-import { pamukSay } from "@/lib/pamuk-voice";
+import { sarmanSay } from "@/lib/sarman-voice";
 import { sfxShimmer } from "@/lib/sfx";
 import { chime } from "@/lib/speech";
 import { useStore } from "@/lib/store";
@@ -19,10 +19,10 @@ export function Toaster() {
   useEffect(() => {
     const latest = toasts[toasts.length - 1];
     if (!latest) return;
-    // Each sound checks its own setting (effects / Pamuk's voice).
+    // Each sound checks its own setting (effects / Sarman's voice).
     if (latest.kind === "achievement") {
       sfxShimmer();
-      pamukSay("achievement", { delay: 0.35 });
+      sarmanSay("achievement", { delay: 0.35 });
     } else if (latest.kind === "goal") chime("level");
   }, [latestId]);
 

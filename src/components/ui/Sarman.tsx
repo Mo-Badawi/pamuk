@@ -4,17 +4,17 @@ import clsx from "clsx";
 import { AnimatePresence, type MotionValue, motion, useAnimationControls, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/i18n";
-import { greetingPhrase, type Phrase, pamukSay, pamukSpeak } from "@/lib/pamuk-voice";
-import { PAMUK_BODY, PAMUK_PAW, PAMUK_PAW_BOX, PAMUK_TAIL, PAMUK_WRIST } from "./pamuk-art";
+import { greetingPhrase, type Phrase, sarmanSay, sarmanSpeak } from "@/lib/sarman-voice";
+import { SARMAN_BODY, SARMAN_PAW, SARMAN_PAW_BOX, SARMAN_TAIL, SARMAN_WRIST } from "./sarman-art";
 
 /**
- * Pamuk, the mascot of the Pamuk app: a ginger tabby Istanbul cat in a red fez
+ * Sarman, the mascot of the Sarman app: a ginger tabby Istanbul cat in a red fez
  * with a black tassel and a patterned red scarf, carrying a little red book.
  *
  * Drawn from the original artwork (two layers: body and a wagging tail) with
  * live eyes painted on top, so he can look around, blink and close his eyes.
  */
-export type PamukMood = "happy" | "cheer" | "wave" | "think" | "sad" | "sleep";
+export type SarmanMood = "happy" | "cheer" | "wave" | "think" | "sad" | "sleep";
 
 // The artwork's coordinate space.
 const VW = 1390;
@@ -33,8 +33,8 @@ const PUPIL = "#451e1e";
 const LID = "#f2a238"; // the fur around the eyes
 const INK = "#451e1e";
 
-/** How Pamuk moves when a mood starts (and when tapped). */
-const ENTRANCE: Record<PamukMood, { y?: number[]; rotate?: number[]; scaleY?: number[]; scaleX?: number[] }> = {
+/** How Sarman moves when a mood starts (and when tapped). */
+const ENTRANCE: Record<SarmanMood, { y?: number[]; rotate?: number[]; scaleY?: number[]; scaleX?: number[] }> = {
   cheer: { y: [0, -22, 0, -9, 0], scaleY: [1, 1.06, 0.9, 1.03, 1], scaleX: [1, 0.96, 1.08, 0.98, 1] },
   happy: { y: [0, -6, 0], scaleY: [1, 1.03, 1] },
   wave: { y: [0, -8, 0], rotate: [0, -3, 0] },
@@ -46,7 +46,7 @@ const ENTRANCE: Record<PamukMood, { y?: number[]; rotate?: number[]; scaleY?: nu
 const HEART_COLORS = ["#e23d55", "#f06c8f", "#f0a818"];
 
 /** One eye: open (follows the pointer, blinks), happily closed, or asleep. */
-function Eye({ i, shown, clip, loop, px, py }: { i: 0 | 1; shown: PamukMood; clip: string; loop: boolean; px: MotionValue<number>; py: MotionValue<number> }) {
+function Eye({ i, shown, clip, loop, px, py }: { i: 0 | 1; shown: SarmanMood; clip: string; loop: boolean; px: MotionValue<number>; py: MotionValue<number> }) {
   const e = EYES[i];
   const look = shown === "think" ? { dx: i === 0 ? 8 : 18, dy: -22 } : shown === "sad" ? { dx: 0, dy: 16 } : { dx: 0, dy: 0 };
   if (shown === "cheer" || shown === "sleep") {
@@ -77,7 +77,7 @@ function Eye({ i, shown, clip, loop, px, py }: { i: 0 | 1; shown: PamukMood; cli
   );
 }
 
-export function Pamuk({
+export function Sarman({
   mood = "happy",
   size = 120,
   className,
@@ -89,20 +89,20 @@ export function Pamuk({
   showBubble = true,
   greetBubble = true,
 }: {
-  mood?: PamukMood;
+  mood?: SarmanMood;
   /** Roughly the height in px (the artwork is a little taller than wide). */
   size?: number;
   className?: string;
   title?: string;
-  /** Pamuk says something (in Turkish) when this mood appears. */
+  /** Sarman says something (in Turkish) when this mood appears. */
   sound?: boolean;
   /** Say the time-of-day greeting ("Günaydın!") once per visit. */
   greet?: boolean;
-  /** Show what Pamuk says in a speech bubble above him. */
+  /** Show what Sarman says in a speech bubble above him. */
   showBubble?: boolean;
   /** Show the greeting in the bubble too (off where the page already shows it). */
   greetBubble?: boolean;
-  /** Tap or click Pamuk to hear him talk; pet him five times for hearts. */
+  /** Tap or click Sarman to hear him talk; pet him five times for hearts. */
   interactive?: boolean;
   /** No animation at all (logos, icons). */
   still?: boolean;
@@ -112,12 +112,12 @@ export function Pamuk({
   const prefersReduced = useReducedMotion();
   const [reduce, setReduce] = useState(still);
   useEffect(() => setReduce(!!prefersReduced || still), [prefersReduced, still]);
-  const [tapMood, setTapMood] = useState<PamukMood | null>(null);
+  const [tapMood, setTapMood] = useState<SarmanMood | null>(null);
   const [jump, setJump] = useState(0);
   const [hearts, setHearts] = useState<{ k: number; x: number; c: string }[]>([]);
   const pets = useRef<number[]>([]);
   const tapTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const shown: PamukMood = tapMood ?? mood;
+  const shown: SarmanMood = tapMood ?? mood;
   const closedEyes = shown === "cheer" || shown === "sleep";
   const height = Math.round(size * 1.03);
   const width = Math.round(height * ASPECT);
@@ -155,7 +155,7 @@ export function Pamuk({
     };
   }, [reduce, closedEyes, px, py]);
 
-  // What Pamuk is saying: shown in a bubble and spoken in Turkish.
+  // What Sarman is saying: shown in a bubble and spoken in Turkish.
   const { locale } = useT();
   const [bubble, setBubble] = useState<{ p: Phrase; k: number } | null>(null);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -168,14 +168,14 @@ export function Pamuk({
   useEffect(() => {
     if (!sound) return;
     const kind = mood === "cheer" ? "pass" : mood === "sad" ? "wrong" : mood === "wave" ? "hello" : mood === "think" ? "retry" : null;
-    if (kind) show(pamukSay(kind, { delay: 0.2 }));
+    if (kind) show(sarmanSay(kind, { delay: 0.2 }));
   }, [mood, sound]);
 
   useEffect(() => {
     if (!greet) return;
     try {
-      if (sessionStorage.getItem("pamuk-greeted")) return;
-      sessionStorage.setItem("pamuk-greeted", "1");
+      if (sessionStorage.getItem("sarman-greeted")) return;
+      sessionStorage.setItem("sarman-greeted", "1");
     } catch {
       /* private mode: greet anyway */
     }
@@ -183,7 +183,7 @@ export function Pamuk({
     const t = setTimeout(() => {
       if (greetBubble) show(p, 3600);
       setJump((j) => j + 1);
-      pamukSpeak(p);
+      sarmanSpeak(p);
     }, 500);
     return () => clearTimeout(t);
   }, [greet]);
@@ -203,7 +203,7 @@ export function Pamuk({
     pets.current = [...pets.current.filter((t) => now - t < 2500), now];
     const petted = pets.current.length >= 5;
     if (petted) pets.current = [];
-    show(pamukSay(petted ? "pet" : "hello"));
+    show(sarmanSay(petted ? "pet" : "hello"));
     setJump((j) => j + 1);
     setTapMood("cheer");
     clearTimeout(tapTimer.current);
@@ -239,7 +239,7 @@ export function Pamuk({
       animate={controls}
       // A full tap (finger lifted): iPhones only allow sound from that, not from touch-down.
       onClick={interactive ? onTap : undefined}
-      data-pamuk={shown}
+      data-sarman={shown}
     >
       <svg
         viewBox={`0 0 ${VW} ${VH}`}
@@ -267,12 +267,12 @@ export function Pamuk({
           <g className={clsx("origin-[695px_1732px]", loop && (shown === "sleep" ? "animate-[breathe_3.6s_ease-in-out_infinite]" : "animate-[breathe_2.8s_ease-in-out_infinite]"))}>
             {/* the tail wags from its base */}
             <g className={clsx("origin-[1165px_1570px]", loop && (shown === "cheer" || shown === "wave" ? "animate-[tailArt_1.1s_ease-in-out_infinite]" : shown === "sad" ? undefined : "animate-[tailArt_3.2s_ease-in-out_infinite]"))}>
-              <image href={PAMUK_TAIL} width={VW} height={VH} />
+              <image href={SARMAN_TAIL} width={VW} height={VH} />
             </g>
-            <image href={PAMUK_BODY} width={VW} height={VH} />
+            <image href={SARMAN_BODY} width={VW} height={VH} />
             {/* the paw waves from the wrist: all the time when waving, now and then when happy */}
             <g
-              style={{ transformOrigin: `${PAMUK_WRIST.x}px ${PAMUK_WRIST.y}px` }}
+              style={{ transformOrigin: `${SARMAN_WRIST.x}px ${SARMAN_WRIST.y}px` }}
               className={clsx(
                 loop &&
                   (shown === "wave"
@@ -284,7 +284,7 @@ export function Pamuk({
                         : undefined),
               )}
             >
-              <image href={PAMUK_PAW} x={PAMUK_PAW_BOX.x} y={PAMUK_PAW_BOX.y} width={PAMUK_PAW_BOX.w} height={PAMUK_PAW_BOX.h} preserveAspectRatio="none" />
+              <image href={SARMAN_PAW} x={SARMAN_PAW_BOX.x} y={SARMAN_PAW_BOX.y} width={SARMAN_PAW_BOX.w} height={SARMAN_PAW_BOX.h} preserveAspectRatio="none" />
             </g>
             <Eye i={0} shown={shown} clip={`${id}-eye`} loop={loop} px={pxArt} py={pyArt} />
             <Eye i={1} shown={shown} clip={`${id}-eye`} loop={loop} px={pxArt} py={pyArt} />
@@ -363,11 +363,11 @@ export function Pamuk({
   );
 }
 
-/** Pamuk with a speech bubble. */
-export function PamukSays({ mood = "happy", size = 96, children, className, sound }: { mood?: PamukMood; size?: number; children: React.ReactNode; className?: string; sound?: boolean }) {
+/** Sarman with a speech bubble. */
+export function SarmanSays({ mood = "happy", size = 96, children, className, sound }: { mood?: SarmanMood; size?: number; children: React.ReactNode; className?: string; sound?: boolean }) {
   return (
     <div className={clsx("flex items-end gap-3", className)}>
-      <Pamuk mood={mood} size={size} sound={sound} showBubble={false} />
+      <Sarman mood={mood} size={size} sound={sound} showBubble={false} />
       <div className="relative mb-6 rounded-2xl border-2 border-line bg-surface px-4 py-3 font-bold shadow-edge">
         <span aria-hidden className="absolute -start-2 bottom-4 h-4 w-4 rotate-45 border-b-2 border-s-2 border-line bg-surface rtl:-rotate-45" />
         {children}

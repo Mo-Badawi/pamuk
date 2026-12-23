@@ -8,7 +8,7 @@ module.exports = (OPTS) => {
   const male = { name: 'Tolga', lang: 'tr-TR', voiceURI: 'com.apple.voice.Tolga', localService: true, default: false };
   const en = { name: 'Samantha', lang: 'en-US', voiceURI: 'sam' };
   let voices = [];
-  // Tolga is listed first, so the lessons use him and Pamuk should pick Yelda.
+  // Tolga is listed first, so the lessons use him and Sarman should pick Yelda.
   setTimeout(() => (voices = OPTS.noTurkish ? [en] : OPTS.oneVoice ? [voice, en] : [male, voice, en]), 600);
   // Transient user activation, as browsers grant it.
   let until = 0; let unlocked = false;

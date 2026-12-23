@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Castle, Check, Lock, Star } from "lucide-react";
 import Link from "next/link";
 import { Scene } from "@/components/illustrations/Scenes";
-import { Pamuk } from "@/components/ui/Pamuk";
+import { Sarman } from "@/components/ui/Sarman";
 import { PageHeader, Pill, ProgressBar } from "@/components/ui/primitives";
 import { LESSON_BY_ID, LEVEL_INFO, ROADMAP, UNITS } from "@/content/curriculum";
 import { useT } from "@/i18n";
@@ -36,7 +36,7 @@ function Node({
   big,
   tone,
   startLabel,
-  pamukSide,
+  sarmanSide,
 }: {
   href?: string;
   state: "completed" | "current" | "unlocked" | "locked";
@@ -47,7 +47,7 @@ function Node({
   big?: boolean;
   tone: Tone;
   startLabel?: string;
-  pamukSide?: "start" | "end";
+  sarmanSide?: "start" | "end";
 }) {
   const live = state === "current" || state === "unlocked";
   const circle = (
@@ -96,9 +96,9 @@ function Node({
           </div>
         )}
       </motion.div>
-      {pamukSide && (
-        <div aria-hidden className={clsx("absolute top-1/2 hidden -translate-y-1/2 sm:block", pamukSide === "end" ? "start-[calc(50%+5.5rem)]" : "end-[calc(50%+5.5rem)]")} style={{ transform: `translate(${offset}px, -50%)` }}>
-          <Pamuk mood="wave" size={92} />
+      {sarmanSide && (
+        <div aria-hidden className={clsx("absolute top-1/2 hidden -translate-y-1/2 sm:block", sarmanSide === "end" ? "start-[calc(50%+5.5rem)]" : "end-[calc(50%+5.5rem)]")} style={{ transform: `translate(${offset}px, -50%)` }}>
+          <Sarman mood="wave" size={92} />
         </div>
       )}
     </div>
@@ -195,7 +195,7 @@ export default function LearnPage() {
                             title={loc(l.title)}
                             tone={tone}
                             startLabel={t("learn.start")}
-                            pamukSide={st === "current" ? (off * flip > 0 ? "start" : "end") : undefined}
+                            sarmanSide={st === "current" ? (off * flip > 0 ? "start" : "end") : undefined}
                             offset={off}
                             sub={
                               st === "completed" && best !== undefined ? (
@@ -215,7 +215,7 @@ export default function LearnPage() {
                         offset={0}
                         tone={tone}
                         startLabel={t("learn.start")}
-                        pamukSide={cpState === "current" ? "end" : undefined}
+                        sarmanSide={cpState === "current" ? "end" : undefined}
                         big
                         sub={
                           cpState === "locked" ? (

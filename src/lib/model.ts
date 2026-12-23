@@ -79,13 +79,14 @@ export interface UserData {
     ttsRate: number;
     voiceURI?: string;
     sfx: boolean;
-    /** Pamuk speaks Turkish phrases (default on). */
+    /** Sarman speaks Turkish phrases (default on). */
+    // Stored names below date from when the cat was called Pamuk: keep them, saved progress uses them.
     pamuk?: boolean;
-    /** Volume of sound effects and Pamuk, 0–1 (default 1). */
+    /** Volume of sound effects and Sarman, 0–1 (default 1). */
     volume?: number;
-    /** How Pamuk sounds (default "kitten": like a small child). */
+    /** How Sarman sounds (default "kitten": like a small child). */
     pamukStyle?: "kitten" | "girl" | "natural";
-    /** Pamuk's own Turkish voice (default: chosen automatically, different from the lessons'). */
+    /** Sarman's own Turkish voice (default: chosen automatically, different from the lessons'). */
     pamukVoiceURI?: string;
   };
   xp: number;

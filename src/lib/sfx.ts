@@ -1,6 +1,6 @@
 /**
  * Sound effects, synthesised live with the Web Audio API (no audio files, so they
- * also work in the single-file build and offline). Includes Pamuk's voice: meows,
+ * also work in the single-file build and offline). Includes Sarman's voice: meows,
  * a trilling "mrrp" and a purr.
  *
  * Everything is a no-op when the learner turned sound effects off (see setSfxEnabled,

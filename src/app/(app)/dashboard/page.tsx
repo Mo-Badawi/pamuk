@@ -28,8 +28,8 @@ import {
   wordsLearned,
 } from "@/lib/progress";
 import { useStore, useUser } from "@/lib/store";
-import { greetingPhrase } from "@/lib/pamuk-voice";
-import { Pamuk } from "@/components/ui/Pamuk";
+import { greetingPhrase } from "@/lib/sarman-voice";
+import { Sarman } from "@/components/ui/Sarman";
 
 function WeekChart() {
   const user = useUser()!;
@@ -82,7 +82,7 @@ export default function Dashboard() {
   const user = useUser()!;
   const { t, loc, num, pct, locale } = useT();
   const claim = useStore((s) => s.claimChallenge);
-  // Same clock as Pamuk's spoken greeting (morning / afternoon / evening / night).
+  // Same clock as Sarman's spoken greeting (morning / afternoon / evening / night).
   const greeting = greetingPhrase();
   const greetTr = greeting.tr.replace(/!$/, "");
   const greetMeaning = (locale === "ar" ? greeting.ar : greeting.en).replace(/[!！]$/, "");
@@ -110,7 +110,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Pamuk mood="wave" size={84} greet greetBubble={false} className="shrink-0 max-sm:-ms-1 max-sm:scale-90" />
+        <Sarman mood="wave" size={84} greet greetBubble={false} className="shrink-0 max-sm:-ms-1 max-sm:scale-90" />
         <div className="min-w-0">
         <h1 className="h-display flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[1.65rem] leading-tight sm:gap-x-3 sm:text-4xl">
           <span className="min-w-0 [overflow-wrap:anywhere]">

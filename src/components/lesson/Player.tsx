@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Exercise, L10n, Step } from "@/content/types";
 import { useT } from "@/i18n";
-import { pamukSay } from "@/lib/pamuk-voice";
+import { sarmanSay } from "@/lib/sarman-voice";
 import { sfxCombo, sfxTap } from "@/lib/sfx";
 import { chime, stopSpeaking } from "@/lib/speech";
 import { useStore, useUser } from "@/lib/store";
@@ -123,8 +123,8 @@ export function Player({
       chime(correct ? "good" : "bad");
       if (milestone) sfxCombo(next);
     }
-    // Pamuk has his own switch (Settings → Sounds) and is checked inside pamukSay.
-    pamukSay(!correct ? "wrong" : milestone ? "combo" : "correct", { delay: 0.3 });
+    // Sarman has his own switch (Settings → Sounds) and is checked inside sarmanSay.
+    sarmanSay(!correct ? "wrong" : milestone ? "combo" : "correct", { delay: 0.3 });
     setInfo(inf);
     setStatus(correct ? "correct" : "wrong");
   }

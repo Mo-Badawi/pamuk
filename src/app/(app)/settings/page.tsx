@@ -10,9 +10,9 @@ import type { Locale, NativeLanguage } from "@/content/types";
 import { useT } from "@/i18n";
 import type { ThemePref } from "@/lib/model";
 import { chime, speak, useTurkishVoices } from "@/lib/speech";
-import { type PamukStyle, type Phrase, pamukSpeak, pamukVoiceChoice, pickLine, setPamukEnabled, setPamukOwnVoice, setPamukStyle } from "@/lib/pamuk-voice";
-import { Pamuk } from "@/components/ui/Pamuk";
-import { PAMUK_CLIPS } from "@/lib/pamuk-clips";
+import { type SarmanStyle, type Phrase, sarmanSpeak, sarmanVoiceChoice, pickLine, setSarmanEnabled, setSarmanOwnVoice, setSarmanStyle } from "@/lib/sarman-voice";
+import { Sarman } from "@/components/ui/Sarman";
+import { SARMAN_CLIPS } from "@/lib/sarman-clips";
 import { cloudEnabled } from "@/lib/cloud";
 import { useAccount, useStore, useUser } from "@/lib/store";
 
@@ -211,7 +211,7 @@ export default function SettingsPage() {
             }}
           />
         </Row>
-        <Row label={t("settings.pamuk")} hint={t("settings.pamukHint")}>
+        <Row label={t("settings.sarman")} hint={t("settings.sarmanHint")}>
           <Segmented<"on" | "off">
             value={(user.settings.pamuk ?? true) ? "on" : "off"}
             options={[
@@ -223,14 +223,14 @@ export default function SettingsPage() {
                 d.settings.pamuk = v === "on";
               });
               if (v === "on") {
-                setPamukEnabled(true);
-                pamukSpeak(pickLine("hello"));
+                setSarmanEnabled(true);
+                sarmanSpeak(pickLine("hello"));
               }
             }}
           />
         </Row>
-        <Row label={t("settings.pamukStyle")} hint={t("settings.pamukStyleHint")}>
-          <Segmented<PamukStyle>
+        <Row label={t("settings.sarmanStyle")} hint={t("settings.sarmanStyleHint")}>
+          <Segmented<SarmanStyle>
             value={user.settings.pamukStyle ?? "kitten"}
             options={[
               { v: "kitten", label: t("settings.styleKitten") },
@@ -242,17 +242,17 @@ export default function SettingsPage() {
                 d.settings.pamukStyle = v;
               });
               // Apply now so the sample already uses the new style.
-              setPamukStyle(v);
+              setSarmanStyle(v);
               const p = pickLine("hello");
               setHeard(p);
-              pamukSpeak(p);
+              sarmanSpeak(p);
             }}
           />
         </Row>
-        {voices.length > 1 && !PAMUK_CLIPS.length && (
-          <Row label={t("settings.pamukVoice")} hint={t("settings.pamukVoiceHint")} htmlFor="pamuk-voice">
+        {voices.length > 1 && !SARMAN_CLIPS.length && (
+          <Row label={t("settings.sarmanVoice")} hint={t("settings.sarmanVoiceHint")} htmlFor="sarman-voice">
             <select
-              id="pamuk-voice"
+              id="sarman-voice"
               className="input"
               value={user.settings.pamukVoiceURI ?? ""}
               onChange={(e) => {
@@ -260,13 +260,13 @@ export default function SettingsPage() {
                 update((d) => {
                   d.settings.pamukVoiceURI = uri;
                 });
-                setPamukOwnVoice(uri);
+                setSarmanOwnVoice(uri);
                 const p = pickLine("hello");
                 setHeard(p);
-                pamukSpeak(p);
+                sarmanSpeak(p);
               }}
             >
-              <option value="">{t("settings.pamukVoiceAuto")}</option>
+              <option value="">{t("settings.sarmanVoiceAuto")}</option>
               {voices.map((v) => (
                 <option key={v.voiceURI} value={v.voiceURI}>
                   {v.name}
@@ -291,20 +291,20 @@ export default function SettingsPage() {
             className="h-8 w-full cursor-pointer accent-[rgb(var(--brand))]"
           />
         </Row>
-        <Row label={t("settings.testPamuk")}>
+        <Row label={t("settings.testSarman")}>
           <div className="space-y-2">
             <button
               type="button"
-              data-test-pamuk
+              data-test-sarman
               className="btn-soft flex w-full items-center gap-2"
               disabled={!(user.settings.pamuk ?? true)}
               onClick={() => {
                 const p = pickLine("correct");
                 setHeard(p);
-                pamukSpeak(p);
+                sarmanSpeak(p);
               }}
             >
-              <Pamuk mood="cheer" size={34} interactive={false} still />
+              <Sarman mood="cheer" size={34} interactive={false} still />
               <span className="flex-1 text-start">
                 <span lang="tr" className="font-bold">
                   {heard ? heard.tr : "Aferin!"}
@@ -314,7 +314,7 @@ export default function SettingsPage() {
               <Play size={16} />
             </button>
             <p className="text-xs text-muted" data-voice-status>
-              {PAMUK_CLIPS.length ? t("settings.pamukRecorded") : voices.length ? t("settings.pamukUses", { voice: pamukVoiceChoice()?.name ?? voices[0].name }) : t("settings.pamukDefault")}
+              {SARMAN_CLIPS.length ? t("settings.sarmanRecorded") : voices.length ? t("settings.sarmanUses", { voice: sarmanVoiceChoice()?.name ?? voices[0].name }) : t("settings.sarmanDefault")}
             </p>
           </div>
         </Row>

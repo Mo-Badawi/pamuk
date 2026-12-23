@@ -8,7 +8,7 @@ import type { Exercise } from "@/content/types";
 import { useT } from "@/i18n";
 import { ArrangeView, ChoiceView, DialogueView, FillView, ListenView, MatchView, SpeakView, SuffixView, TranslateView, TypeView } from "./kinds";
 import { type AnswerInfo, type Status, optText } from "./shared";
-import { Pamuk } from "../ui/Pamuk";
+import { Sarman } from "../ui/Sarman";
 import { Tr } from "../ui/primitives";
 
 export function ExerciseView(props: { ex: Exercise; status: Status; onAnswer: (correct: boolean, info?: AnswerInfo) => void; reveal: boolean }) {
@@ -85,7 +85,7 @@ export function FeedbackPanel({ ex, correct, info, combo = 0, onContinue, onRetr
       <div className="mx-auto flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <motion.div initial={{ scale: 0.6, rotate: -8 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 400, damping: 14 }} className="hidden sm:block">
-            <Pamuk mood={correct ? "cheer" : "sad"} size={76} />
+            <Sarman mood={correct ? "cheer" : "sad"} size={76} />
           </motion.div>
           <div className="min-w-0 flex-1">
             <p className={clsx("flex items-center gap-2 text-xl font-extrabold", correct ? "text-good-ink dark:text-good" : "text-bad-ink dark:text-bad")}>

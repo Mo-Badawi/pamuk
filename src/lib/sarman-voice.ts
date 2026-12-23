@@ -1,10 +1,10 @@
 "use client";
-import { PAMUK_CLIPS } from "./pamuk-clips";
+import { SARMAN_CLIPS } from "./sarman-clips";
 import { unlockAudio } from "./sfx";
 import { ttsSupported, turkishVoices } from "./speech";
 
 /**
- * Pamuk talks in Turkish: short, natural phrases spoken with the device's
+ * Sarman talks in Turkish: short, natural phrases spoken with the device's
  * Turkish voice, a little higher and brighter than normal speech.
  *
  * Without a listed Turkish voice the device's own voice for tr-TR is used,
@@ -12,9 +12,9 @@ import { ttsSupported, turkishVoices } from "./speech";
  * Has its own on/off switch and volume in Settings → Sounds.
  */
 export type Phrase = { tr: string; en: string; ar: string };
-export type PamukLine = "correct" | "wrong" | "combo" | "pass" | "retry" | "hello" | "pet" | "achievement";
+export type SarmanLine = "correct" | "wrong" | "combo" | "pass" | "retry" | "hello" | "pet" | "achievement";
 
-const LINES: Record<PamukLine, Phrase[]> = {
+const LINES: Record<SarmanLine, Phrase[]> = {
   correct: [
     { tr: "Aferin!", en: "Well done!", ar: "أحسنت!" },
     { tr: "Çok iyi!", en: "Very good!", ar: "جيد جدًا!" },
@@ -81,10 +81,10 @@ export function greetingPhrase(d = new Date()): Phrase {
   return { tr: "İyi geceler!", en: "Good night!", ar: "تصبح على خير!" };
 }
 
-const last: Partial<Record<PamukLine, string>> = {};
+const last: Partial<Record<SarmanLine, string>> = {};
 
 /** A random phrase of this kind, never the same one twice in a row. */
-export function pickLine(kind: PamukLine): Phrase {
+export function pickLine(kind: SarmanLine): Phrase {
   const all = LINES[kind];
   const pool = all.length > 1 ? all.filter((p) => p.tr !== last[kind]) : all;
   const p = pool[Math.floor(Math.random() * pool.length)];
@@ -98,39 +98,39 @@ let enabled = true;
 let volume = 1;
 
 /**
- * How Pamuk sounds. He is a little cat, so by default he talks like a small
+ * How Sarman sounds. He is a little cat, so by default he talks like a small
  * child: a much higher pitch and a slightly quicker pace than the lessons' voice.
  */
-export type PamukStyle = "kitten" | "girl" | "natural";
+export type SarmanStyle = "kitten" | "girl" | "natural";
 // The maximum pitch (2) makes phone voices crackle like a robot; a child's
 // voice sits a little lower. "lilt" varies the pitch from phrase to phrase,
 // the way a child's voice bounces, instead of one flat machine tone.
-export const PAMUK_STYLES: Record<PamukStyle, { pitch: number; rate: number; lilt: number }> = {
+export const SARMAN_STYLES: Record<SarmanStyle, { pitch: number; rate: number; lilt: number }> = {
   kitten: { pitch: 1.75, rate: 1.1, lilt: 0.1 },
   girl: { pitch: 1.5, rate: 1.04, lilt: 0.08 },
   natural: { pitch: 1.15, rate: 0.97, lilt: 0 },
 };
-let style: PamukStyle = "kitten";
+let style: SarmanStyle = "kitten";
 
-/** The voice the lessons use (Pamuk prefers a different one when the device has several). */
-export function setPamukVoice(uri?: string) {
+/** The voice the lessons use (Sarman prefers a different one when the device has several). */
+export function setSarmanVoice(uri?: string) {
   lessonVoiceURI = uri;
 }
-/** Pamuk's own voice, chosen in Settings (undefined = pick automatically). */
-export function setPamukOwnVoice(uri?: string) {
+/** Sarman's own voice, chosen in Settings (undefined = pick automatically). */
+export function setSarmanOwnVoice(uri?: string) {
   ownVoiceURI = uri;
 }
-export function setPamukStyle(s?: PamukStyle) {
-  style = s && s in PAMUK_STYLES ? s : "kitten";
+export function setSarmanStyle(s?: SarmanStyle) {
+  style = s && s in SARMAN_STYLES ? s : "kitten";
 }
-/** Pamuk's voice on or off (Settings → Sounds). */
-export function setPamukEnabled(on: boolean) {
+/** Sarman's voice on or off (Settings → Sounds). */
+export function setSarmanEnabled(on: boolean) {
   enabled = on;
   if (!on) clipEl?.pause();
   if (!on && typeof window !== "undefined" && mine > 0 && ttsSupported()) window.speechSynthesis.cancel();
 }
-export const pamukEnabled = () => enabled;
-export function setPamukVolume(v: number) {
+export const sarmanEnabled = () => enabled;
+export function setSarmanVolume(v: number) {
   volume = Math.max(0, Math.min(1, v));
 }
 
@@ -143,11 +143,11 @@ function lessonVoice(voices: SpeechSynthesisVoice[]) {
 }
 
 /**
- * The Turkish voice Pamuk uses, or undefined (the device then picks one for tr-TR).
+ * The Turkish voice Sarman uses, or undefined (the device then picks one for tr-TR).
  * Automatic choice: a female voice (it sounds most like a child when pitched up),
  * different from the lessons' voice when there is more than one.
  */
-export function pamukVoiceChoice(): SpeechSynthesisVoice | undefined {
+export function sarmanVoiceChoice(): SpeechSynthesisVoice | undefined {
   const voices = turkishVoices();
   if (!voices.length) return undefined;
   const own = ownVoiceURI && voices.find((v) => v.voiceURI === ownVoiceURI);
@@ -221,7 +221,7 @@ if (typeof window !== "undefined") {
 
 // ---------------------------------------------------------------------------
 // Recorded clips: each phrase made once with a natural neural voice turned into
-// a child's voice (scripts/pamuk-voices.mjs), played like a recording. The
+// a child's voice (scripts/sarman-voices.mjs), played like a recording. The
 // device's own voice is the fallback (offline one-file app, missing clip).
 
 /** Same hash as the generator script: file name of a phrase's clip. */
@@ -233,7 +233,7 @@ export function clipId(text: string) {
   }
   return h.toString(36);
 }
-const CLIP_SET = new Set(PAMUK_CLIPS);
+const CLIP_SET = new Set(SARMAN_CLIPS);
 const SILENT_WAV = "data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YRAAAAAAAAAAAAAAAAAAAAAAAAAA";
 let clipEl: HTMLAudioElement | null = null;
 let clipOk = false;
@@ -241,8 +241,8 @@ let clipBroken = false;
 let prefetched = "";
 
 function clipBase() {
-  // The one-file app lives next to its clips (e.g. /pamuk/pamuk-voice/...); the Next app serves them from the root.
-  return process.env.NEXT_PUBLIC_SPA ? new URL("pamuk-voice/", document.baseURI).href : "/pamuk-voice/";
+  // The one-file app lives next to its clips (e.g. /sarman/sarman-voice/...); the Next app serves them from the root.
+  return process.env.NEXT_PUBLIC_SPA ? new URL("sarman-voice/", document.baseURI).href : "/sarman-voice/";
 }
 const clipUrl = (text: string) => `${clipBase()}${style}/${clipId(text)}.mp3`;
 export const hasClip = (text: string) => !clipBroken && CLIP_SET.has(clipId(text));
@@ -344,12 +344,12 @@ function speakTTS(p: Phrase) {
   const synth = window.speechSynthesis;
   const u = new SpeechSynthesisUtterance(p.tr);
   u.lang = "tr-TR";
-  const st = PAMUK_STYLES[style];
+  const st = SARMAN_STYLES[style];
   u.pitch = Math.min(1.9, Math.max(0.5, st.pitch + (Math.random() * 2 - 1) * st.lilt));
   // Short cheers come out bouncier; longer sentences a touch slower so they stay clear.
   u.rate = p.tr.length > 18 ? st.rate - 0.05 : st.rate;
   u.volume = volume;
-  const v = pamukVoiceChoice();
+  const v = sarmanVoiceChoice();
   if (v) u.voice = v;
   mine++;
   live.add(u);
@@ -373,12 +373,12 @@ function speakTTS(p: Phrase) {
   setTimeout(done, 9000);
   // Chrome on Android can leave the queue paused after the app was in the background.
   if (synth.paused) synth.resume();
-  // If the lesson is saying a word, Pamuk's line simply queues after it.
+  // If the lesson is saying a word, Sarman's line simply queues after it.
   synth.speak(u);
 }
 
 /** Say a phrase out loud, optionally after a short delay. */
-export function pamukSpeak(p: Phrase, { delay = 0 }: { delay?: number } = {}) {
+export function sarmanSpeak(p: Phrase, { delay = 0 }: { delay?: number } = {}) {
   if (typeof window === "undefined" || !enabled || (!ttsSupported() && !hasClip(p.tr))) return;
   clearTimeout(timer);
   const go = () => (delay ? (timer = setTimeout(() => talk(p), delay * 1000)) : talk(p));
@@ -388,8 +388,8 @@ export function pamukSpeak(p: Phrase, { delay = 0 }: { delay?: number } = {}) {
 }
 
 /** Pick a phrase of this kind, say it, and return it (for a speech bubble). */
-export function pamukSay(kind: PamukLine, opts?: { delay?: number }): Phrase {
+export function sarmanSay(kind: SarmanLine, opts?: { delay?: number }): Phrase {
   const p = pickLine(kind);
-  pamukSpeak(p, opts);
+  sarmanSpeak(p, opts);
   return p;
 }

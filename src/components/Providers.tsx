@@ -1,6 +1,6 @@
 "use client";
 
-import { setPamukEnabled, setPamukOwnVoice, setPamukStyle, setPamukVoice, setPamukVolume } from "@/lib/pamuk-voice";
+import { setSarmanEnabled, setSarmanOwnVoice, setSarmanStyle, setSarmanVoice, setSarmanVolume } from "@/lib/sarman-voice";
 import { MotionConfig } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { RTL } from "@/i18n";
@@ -59,18 +59,18 @@ function SfxSync() {
   const user = useUser();
   const on = user?.settings.sfx ?? true;
   const voice = user?.settings.voiceURI;
-  const pamuk = user?.settings.pamuk ?? true;
+  const sarman = user?.settings.pamuk ?? true;
   const volume = user?.settings.volume ?? 1;
   const style = user?.settings.pamukStyle;
   const own = user?.settings.pamukVoiceURI;
   useEffect(() => setSfxEnabled(on), [on]);
-  useEffect(() => setPamukStyle(style), [style]);
-  useEffect(() => setPamukOwnVoice(own), [own]);
-  useEffect(() => setPamukVoice(voice), [voice]);
-  useEffect(() => setPamukEnabled(pamuk), [pamuk]);
+  useEffect(() => setSarmanStyle(style), [style]);
+  useEffect(() => setSarmanOwnVoice(own), [own]);
+  useEffect(() => setSarmanVoice(voice), [voice]);
+  useEffect(() => setSarmanEnabled(sarman), [sarman]);
   useEffect(() => {
     setSfxVolume(volume);
-    setPamukVolume(volume);
+    setSarmanVolume(volume);
   }, [volume]);
   return null;
 }

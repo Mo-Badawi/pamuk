@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-/** Web app manifest: lets phones install Pamuk with Pamuk as its icon. */
+/** Web app manifest: lets phones install Sarman with Sarman as its icon. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     "name": "Sarman — Learn Turkish",
