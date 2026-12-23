@@ -24,23 +24,28 @@ const LINES: Record<PamukLine, Phrase[]> = {
     { tr: "Bravo!", en: "Bravo!", ar: "برافو!" },
     { tr: "Doğru!", en: "Correct!", ar: "صحيح!" },
     { tr: "Çok güzel!", en: "Very nice!", ar: "جميل جدًا!" },
+    { tr: "Oley!", en: "Yay!", ar: "يِيه!" },
+    { tr: "Süpersin!", en: "You're super!", ar: "أنت رائع!" },
   ],
   wrong: [
     { tr: "Olsun, devam!", en: "No worries, keep going!", ar: "لا بأس، تابع!" },
     { tr: "Neredeyse!", en: "Almost!", ar: "تقريبًا!" },
     { tr: "Bir daha dene!", en: "Try again!", ar: "حاول مرة أخرى!" },
     { tr: "Üzülme!", en: "Don't be sad!", ar: "لا تحزن!" },
+    { tr: "Olsun olsun, yaparsın!", en: "It's okay, you can do it!", ar: "لا بأس، تستطيع!" },
   ],
   combo: [
     { tr: "Muhteşemsin!", en: "You're amazing!", ar: "أنت مذهل!" },
     { tr: "Harikasın!", en: "You're great!", ar: "أنت رائع!" },
     { tr: "Durmak yok!", en: "No stopping now!", ar: "لا توقف الآن!" },
+    { tr: "Oley, oley!", en: "Yay, yay!", ar: "يِيه، يِيه!" },
     { tr: "Çok başarılısın!", en: "You're doing so well!", ar: "أنت ناجح جدًا!" },
   ],
   pass: [
     { tr: "Tebrikler!", en: "Congratulations!", ar: "تهانينا!" },
     { tr: "Çok güzel iş çıkardın!", en: "You did a great job!", ar: "قمت بعمل رائع!" },
     { tr: "Yaşasın!", en: "Hooray!", ar: "مرحى!" },
+    { tr: "Oley, başardık!", en: "Yay, we did it!", ar: "يِيه، لقد نجحنا!" },
   ],
   retry: [
     { tr: "Biraz daha pratik yapalım.", en: "Let's practise a bit more.", ar: "لنتدرّب أكثر قليلًا." },
@@ -58,6 +63,7 @@ const LINES: Record<PamukLine, Phrase[]> = {
     { tr: "Çok tatlısın!", en: "You're so sweet!", ar: "أنت لطيف جدًا!" },
     { tr: "Teşekkürler!", en: "Thank you!", ar: "شكرًا!" },
     { tr: "Seni seviyorum!", en: "I love you!", ar: "أحبك!" },
+    { tr: "Hihi, gıdıklanıyorum!", en: "Hee hee, that tickles!", ar: "هيهي، هذا يدغدغني!" },
   ],
   achievement: [
     { tr: "Tebrikler!", en: "Congratulations!", ar: "تهانينا!" },
@@ -96,10 +102,13 @@ let volume = 1;
  * child: a much higher pitch and a slightly quicker pace than the lessons' voice.
  */
 export type PamukStyle = "kitten" | "girl" | "natural";
-export const PAMUK_STYLES: Record<PamukStyle, { pitch: number; rate: number }> = {
-  kitten: { pitch: 2, rate: 1.08 },
-  girl: { pitch: 1.65, rate: 1.02 },
-  natural: { pitch: 1.2, rate: 0.95 },
+// The maximum pitch (2) makes phone voices crackle like a robot; a child's
+// voice sits a little lower. "lilt" varies the pitch from phrase to phrase,
+// the way a child's voice bounces, instead of one flat machine tone.
+export const PAMUK_STYLES: Record<PamukStyle, { pitch: number; rate: number; lilt: number }> = {
+  kitten: { pitch: 1.75, rate: 1.1, lilt: 0.1 },
+  girl: { pitch: 1.5, rate: 1.04, lilt: 0.08 },
+  natural: { pitch: 1.15, rate: 0.97, lilt: 0 },
 };
 let style: PamukStyle = "kitten";
 
@@ -145,7 +154,7 @@ export function pamukVoiceChoice(): SpeechSynthesisVoice | undefined {
   if (own) return own;
   const lesson = lessonVoice(voices);
   const score = (v: SpeechSynthesisVoice) =>
-    (FEMALE.test(v.name) && !/\bmale\b/i.test(v.name) ? 4 : 0) - (MALE.test(v.name) && !FEMALE.test(v.name) ? 4 : 0) + (v !== lesson ? 2 : 0) + (/google|natural|neural|premium|enhanced|siri/i.test(v.name) ? 1 : 0) + (v.localService ? 0.5 : 0);
+    (FEMALE.test(v.name) && !/\bmale\b/i.test(v.name) ? 4 : 0) - (MALE.test(v.name) && !FEMALE.test(v.name) ? 4 : 0) + (v !== lesson ? 2 : 0) + (/premium|enhanced|neural|natural|siri/i.test(v.name) ? 3 : /google/i.test(v.name) ? 1 : 0) - (/compact|lite/i.test(v.name) ? 1 : 0) + (v.localService ? 0.5 : 0);
   return [...voices].sort((a, b) => score(b) - score(a))[0];
 }
 
@@ -336,8 +345,9 @@ function speakTTS(p: Phrase) {
   const u = new SpeechSynthesisUtterance(p.tr);
   u.lang = "tr-TR";
   const st = PAMUK_STYLES[style];
-  u.pitch = st.pitch;
-  u.rate = st.rate;
+  u.pitch = Math.min(1.9, Math.max(0.5, st.pitch + (Math.random() * 2 - 1) * st.lilt));
+  // Short cheers come out bouncier; longer sentences a touch slower so they stay clear.
+  u.rate = p.tr.length > 18 ? st.rate - 0.05 : st.rate;
   u.volume = volume;
   const v = pamukVoiceChoice();
   if (v) u.voice = v;

@@ -62,7 +62,7 @@ async function answer(p, k) { await p.locator('[data-opt]').nth(k).click(); awai
     const g = s.done.find((d) => /Günaydın|İyi günler|İyi akşamlar|İyi geceler/.test(d.text));
     ok(`${label}: greeting spoken after first touch`, !!g, JSON.stringify(s.done));
     ok(`${label}: Turkish voice used (late voice list)`, g && g.voice && g.lang === 'tr-TR', JSON.stringify(g));
-    ok(`${label}: Pamuk talks like a kitten by default (high pitch, quick)`, g && g.pitch >= 1.9 && g.rate > 1, JSON.stringify(g));
+    ok(`${label}: Pamuk talks like a kitten by default (high but not robotic-max pitch, quick)`, g && g.pitch >= 1.6 && g.pitch <= 1.9 && g.rate > 1, JSON.stringify(g));
     ok(`${label}: Pamuk's voice differs from the lessons' voice (Yelda, not Tolga)`, g && g.voice === 'Yelda', JSON.stringify(g));
     // 2. lesson: the word audio and Pamuk's praise both play, in order
     ok(`${label}: reached an exercise`, await toExercise(p));
@@ -105,7 +105,7 @@ async function answer(p, k) { await p.locator('[data-opt]').nth(k).click(); awai
       const n0 = (await S(p)).done.length;
       await styleRow.getByRole('button', { name: 'Young girl' }).tap({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(2500);
       const sample = (await S(p)).done.slice(n0).find((d) => d.text.trim());
-      ok(`${label}: voice style "Young girl" plays a sample at its pitch`, sample && Math.abs(sample.pitch - 1.65) < 0.01, JSON.stringify(sample));
+      ok(`${label}: voice style "Young girl" plays a sample at its pitch`, sample && sample.pitch >= 1.4 && sample.pitch <= 1.6, JSON.stringify(sample));
       await p.reload(); await p.waitForTimeout(1500);
       ok(`${label}: voice style survives reload`, (await p.locator('div.border-b', { hasText: 'voice style' }).getByRole('button', { name: 'Young girl' }).getAttribute('aria-pressed', { timeout: 5000 }).catch(() => null)) === 'true');
       ok(`${label}: Pamuk's own voice can be chosen (device has 2 Turkish voices)`, (await p.locator('#pamuk-voice option').count()) === 3);
