@@ -1,6 +1,7 @@
 "use client";
 
 import clsx from "clsx";
+import { PamukHead } from "./Pamuk";
 import { motion } from "framer-motion";
 import { Languages, Moon, Snail, Sun, SunMoon, Volume2 } from "lucide-react";
 import { Fragment, useId, useState } from "react";
@@ -150,21 +151,9 @@ export function AudioButton({ text, slow = false, size = "md", label, className 
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   const { t } = useT();
-  const gid = `logo-tile-${useId().replace(/:/g, "")}`;
   return (
     <span className="inline-flex items-center gap-2.5">
-      <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden>
-        <defs>
-          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="rgb(var(--brand))" />
-            <stop offset="1" stopColor="rgb(var(--cobalt))" />
-          </linearGradient>
-        </defs>
-        <rect width="40" height="40" rx="12" fill={`url(#${gid})`} />
-        <path d="M20 6l3.6 7.2 7.9-1.6-1.6 7.9L37 23l-7.1 3.5 1.6 7.9-7.9-1.6L20 40l-3.6-7.2-7.9 1.6 1.6-7.9L3 23l7.1-3.5-1.6-7.9 7.9 1.6z" className="fill-white/15" transform="scale(.8) translate(5 0)" />
-        <circle cx="17" cy="20" r="7.5" className="fill-none stroke-white" strokeWidth="2.6" />
-        <path d="M25.5 15.5l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" className="fill-gold" />
-      </svg>
+      <PamukHead className="h-10 w-12 shrink-0 drop-shadow-sm" />
       {!compact && <span className="font-display text-lg font-semibold tracking-tight">{t("app.name")}</span>}
     </span>
   );

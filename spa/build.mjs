@@ -34,10 +34,13 @@ const js = out.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 
 const boot = `(function(){try{var s=JSON.parse(localStorage.getItem('turkish-academy-v1')||'{}').state||{};var p=s.prefs||{};var l=p.locale||'en';var t=p.theme||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.lang=l;e.dir=l==='ar'?'rtl':'ltr';e.dataset.theme=d?'dark':'light';}catch(_){}})();`;
 
+const icon = Buffer.from(readFileSync(resolve(root, "src/app/icon.svg"))).toString("base64");
+
 const html = `<!doctype html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${icon}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turkish Academy</title>
 <meta name="description" content="Learn Turkish from A0 to C2 with an Arabic, English or Turkish interface.">

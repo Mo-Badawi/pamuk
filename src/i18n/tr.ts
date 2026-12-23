@@ -58,7 +58,7 @@ export const tr: Dict = {
     upgradeTitle: "İlerlemeni kaydet", upgradeNote: "Bir hesap oluştur; misafir olarak öğrendiğin her şey ona taşınsın.", backToLogin: "Girişe dön",
   },
   onboarding: {
-    pamukHi: "Merhaba! Ben Pamuk, Vanlı bir kediyim. Haydi birlikte Türkçe öğrenelim!",
+    pamukHi: "Merhaba! Ben Pamuk, İstanbul sokaklarından turuncu bir kediyim. Haydi birlikte Türkçe öğrenelim!",
     step: "Adım {a} / {b}",
     welcomeTitle: "Hoş geldin!", welcomeBody: "Türkçe yolculuğunu hazırlayalım. Bir dakikadan kısa sürer.",
     uiTitle: "Açıklamalar hangi dilde olsun?", uiBody: "İstediğin zaman değiştirebilirsin — ilerlemen korunur.",

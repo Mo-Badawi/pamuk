@@ -57,7 +57,7 @@ export const en = {
     upgradeTitle: "Save your progress", upgradeNote: "Create an account and everything you’ve learned as a guest moves into it.", backToLogin: "Back to log in",
   },
   onboarding: {
-    pamukHi: "Merhaba! I’m Pamuk, a Van cat from Türkiye. Let’s learn Turkish together!",
+    pamukHi: "Merhaba! I’m Pamuk, a ginger cat from the streets of Istanbul. Let’s learn Turkish together!",
     step: "Step {a} of {b}",
     welcomeTitle: "Hoş geldin! Welcome!", welcomeBody: "Let’s set up your Turkish journey. It takes less than a minute.",
     uiTitle: "Which language should we explain things in?", uiBody: "You can change this at any time — your progress stays.",

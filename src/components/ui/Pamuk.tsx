@@ -6,16 +6,184 @@ import { useEffect, useId, useRef, useState } from "react";
 import { meow, pamukTapSound, purr } from "@/lib/sfx";
 
 /**
- * Pamuk ("cotton"), the Turkish Academy mascot: a Van cat — white fur, auburn
- * patches on the head and a ringed auburn tail, one blue and one amber eye —
- * wearing a nazar (evil-eye) bead on his collar.
+ * Pamuk, the Turkish Academy mascot: a ginger tabby Istanbul cat in a red fez
+ * with a black tassel and a patterned red scarf, carrying a little red book.
  */
 export type PamukMood = "happy" | "cheer" | "wave" | "think" | "sad" | "sleep";
 
-const INK = "#3b3452";
-const FUR = "#fffdf8";
-const AUBURN = "#d9772f";
-const PINK = "#f4a7b4";
+const INK = "#3d1f1c";
+const ORANGE = "#f4a23c";
+const ORANGE_D = "#e07c24";
+const CREAM = "#fdebcf";
+const PINK = "#f2a096";
+const RED = "#cf3b33";
+const RED_D = "#a32a25";
+const PUPIL = "#2b1512";
+
+/** A paw with pink toe beans. */
+function Paw({ x, y, beans = false, rx = 6, ry = 5.5 }: { x: number; y: number; beans?: boolean; rx?: number; ry?: number }) {
+  return (
+    <g>
+      <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={CREAM} stroke={INK} strokeWidth="2.4" />
+      {beans && (
+        <g fill={PINK}>
+          <ellipse cx={x} cy={y + 1.6} rx="2.4" ry="2" />
+          <circle cx={x - 3} cy={y - 2.2} r="1.15" />
+          <circle cx={x} cy={y - 3.4} r="1.15" />
+          <circle cx={x + 3} cy={y - 2.2} r="1.15" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** An orange arm from the shoulder, drawn as an outlined stroke. */
+function Arm({ d }: { d: string }) {
+  return (
+    <>
+      <path d={d} fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" />
+      <path d={d} fill="none" stroke={ORANGE} strokeWidth="6.4" strokeLinecap="round" />
+    </>
+  );
+}
+
+function Book() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M65 92 L80 87.5 L82.5 105 L67.5 109.5 Z" fill={RED} stroke={INK} strokeWidth="2.3" />
+      <path d="M66.2 93.6 L79.6 89.4 L80 92 L66.6 96.2 Z" fill={CREAM} stroke={INK} strokeWidth="1.3" />
+      <path d="M65 92 L67.5 109.5" stroke={RED_D} strokeWidth="2.4" />
+      <path d="M70 99 L78 96.6" stroke="#e8776d" strokeWidth="1.3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/**
+ * Pamuk's head: ears, tabby face, eyes, mouth, whiskers and fez. Shared by the
+ * animated mascot and the static logo.
+ */
+function Head({
+  shown,
+  clip,
+  loop,
+  pupils,
+}: {
+  shown: PamukMood;
+  clip: string;
+  loop: boolean;
+  pupils?: { x: ReturnType<typeof useSpring>; y: ReturnType<typeof useSpring> };
+}) {
+  const closedEyes = shown === "cheer" || shown === "sleep";
+  const look = shown === "think" ? { dx: 1.6, dy: -2 } : shown === "sad" ? { dx: 0, dy: 1.6 } : { dx: 0, dy: 0 };
+  return (
+    <>
+      <defs>
+        <clipPath id={clip}>
+          <ellipse cx="60" cy="50" rx="33" ry="28" />
+        </clipPath>
+      </defs>
+      {/* ears */}
+      <g transform={shown === "sad" ? "rotate(-16 36 36)" : undefined}>
+        <g className={clsx("origin-[36px_36px]", loop && shown !== "sad" && shown !== "sleep" && "animate-[ear_5.3s_ease-in-out_infinite]")}>
+          <path d="M31 39 Q25 24 27 9 Q41 13 52 25 Z" fill={ORANGE} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M32.5 33 Q29.5 22 30.5 14.5 Q40 18 46 25 Z" fill={PINK} />
+          <path d="M31 30 l5.5 -1.5 M31.5 35 l6 -0.5" stroke={CREAM} strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      </g>
+      <g transform={shown === "sad" ? "rotate(16 84 36)" : undefined}>
+        <g className={clsx("origin-[84px_36px]", loop && shown !== "sad" && shown !== "sleep" && "animate-[ear_7.1s_ease-in-out_1.7s_infinite]")}>
+          <path d="M89 39 Q95 24 93 9 Q79 13 68 25 Z" fill={ORANGE} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M87.5 33 Q90.5 22 89.5 14.5 Q80 18 74 25 Z" fill={PINK} />
+          <path d="M89 30 l-5.5 -1.5 M88.5 35 l-6 -0.5" stroke={CREAM} strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      </g>
+
+      {/* head with tabby markings and a cream muzzle */}
+      <ellipse cx="60" cy="50" rx="33" ry="28" fill={ORANGE} />
+      <g clipPath={`url(#${clip})`}>
+        <path d="M14 58 Q28 60 37 63 Q42 55 50 47 Q56 40 60 37 Q64 40 70 47 Q78 55 83 63 Q92 60 106 58 V92 H14 Z" fill={CREAM} />
+        <g stroke={ORANGE_D} strokeLinecap="round" fill="none">
+          <path d="M51.5 23 Q52.5 29 54 34" strokeWidth="3.4" />
+          <path d="M60 22 V35" strokeWidth="3.6" />
+          <path d="M68.5 23 Q67.5 29 66 34" strokeWidth="3.4" />
+          <path d="M26 48 L35 50.5 M26 54.5 L33.5 55.5" strokeWidth="3" />
+          <path d="M94 48 L85 50.5 M94 54.5 L86.5 55.5" strokeWidth="3" />
+          {shown !== "sad" && <path d="M40 40 Q45 37.5 50 40 M70 40 Q75 37.5 80 40" strokeWidth="2.6" />}
+        </g>
+      </g>
+      <ellipse cx="60" cy="50" rx="33" ry="28" fill="none" stroke={INK} strokeWidth="3" />
+
+      {/* eyes: big and round, with a cream ring */}
+      {closedEyes ? (
+        shown === "sleep" ? (
+          <path d="M38 54 Q45 59.5 52 54 M68 54 Q75 59.5 82 54" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        ) : (
+          <path d="M38 56.5 Q45 46 52 56.5 M68 56.5 Q75 46 82 56.5" fill="none" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
+        )
+      ) : (
+        <g className={loop && (shown === "happy" || shown === "wave" || shown === "think") ? "origin-[60px_54px] animate-blink" : undefined}>
+          <circle cx="45" cy="54" r="10.5" fill={CREAM} stroke={INK} strokeWidth="2.6" />
+          <circle cx="75" cy="54" r="10.5" fill={CREAM} stroke={INK} strokeWidth="2.6" />
+          <motion.g style={pupils ? { x: pupils.x, y: pupils.y } : undefined}>
+            <g transform={`translate(${look.dx} ${look.dy})`}>
+              <circle cx="45" cy="54" r="8.3" fill={PUPIL} />
+              <circle cx="75" cy="54" r="8.3" fill={PUPIL} />
+              <circle cx="48" cy="51" r="2.8" fill="#fff" />
+              <circle cx="78" cy="51" r="2.8" fill="#fff" />
+              <circle cx="42.8" cy="57" r="1" fill="#fff" opacity="0.8" />
+              <circle cx="72.8" cy="57" r="1" fill="#fff" opacity="0.8" />
+            </g>
+          </motion.g>
+          {shown === "sad" && <path d="M37 43 Q43 39.5 50.5 38.5 M83 43 Q77 39.5 69.5 38.5" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />}
+        </g>
+      )}
+
+      {/* nose + mouth */}
+      <path d="M56 61.5 Q60 59.8 64 61.5 Q62.4 65 60 66 Q57.6 65 56 61.5 Z" fill={PINK} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+      {shown === "sad" ? (
+        <path d="M54 72.5 Q60 67.5 66 72.5" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+      ) : shown === "cheer" ? (
+        <g strokeLinejoin="round">
+          <path d="M52 68 Q60 81 68 68 Q60 70.5 52 68 Z" fill="#b83a4b" stroke={INK} strokeWidth="2.4" />
+          <path d="M55.5 73.5 Q60 71 64.5 73.5 Q60 78.5 55.5 73.5 Z" fill="#f08a96" />
+        </g>
+      ) : shown === "sleep" ? (
+        <path d="M57 69.5 Q60 71.5 63 69.5" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+      ) : (
+        <path d="M51 68.5 Q55.5 73.5 60 68.5 Q64.5 73.5 69 68.5" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+
+      {/* whiskers */}
+      <g stroke={INK} strokeWidth="1.8" strokeLinecap="round">
+        <path d="M29 60 L12 58 M29 65 L13.5 68.5" />
+        <path d="M91 60 L108 58 M91 65 L106.5 68.5" />
+      </g>
+
+      {/* the fez, with a swinging tassel */}
+      <g transform="rotate(-3 60 24)">
+        <path d="M45.5 25 L49 6 Q60 3 71 6 L74.5 25 Q60 29.5 45.5 25 Z" fill={RED} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
+        <path d="M66.5 5.4 Q69 5.6 71 6 L74.5 25 Q71.5 26.2 68.5 26.8 Z" fill={RED_D} opacity="0.55" />
+        <path d="M51.5 9.5 L49.5 21.5" stroke="#ec7466" strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
+        <path d="M49 6 Q60 9.6 71 6" fill="none" stroke={INK} strokeWidth="1.6" />
+        <g className={clsx("origin-[60px_5px]", loop && "animate-[tassel_2.6s_ease-in-out_infinite]")}>
+          <path d="M60 5 Q70 0.5 75.5 6.5 Q78.5 10.5 78.5 16" fill="none" stroke={INK} strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M76.5 15.5 L80.5 15.5 L83 26 L74 26 Z" fill={INK} />
+          <path d="M76 26 L75.5 29 M78.5 26 L78.5 29.5 M81 26 L81.5 29" stroke={INK} strokeWidth="1.4" strokeLinecap="round" />
+        </g>
+      </g>
+    </>
+  );
+}
+
+/** The app logo: Pamuk's head in his fez. */
+export function PamukHead({ className }: { className?: string }) {
+  const clip = `pamuk-logo-${useId().replace(/:/g, "")}`;
+  return (
+    <svg viewBox="8 0 104 82" className={className} aria-hidden>
+      <Head shown="happy" clip={clip} loop={false} />
+    </svg>
+  );
+}
 
 /** How Pamuk moves when a mood starts (and when tapped). */
 const ENTRANCE: Record<PamukMood, { y?: number[]; rotate?: number[]; scaleY?: number[]; scaleX?: number[] }> = {
@@ -47,7 +215,10 @@ export function Pamuk({
   interactive?: boolean;
 }) {
   const id = useId().replace(/:/g, "");
-  const reduce = useReducedMotion();
+  // Decided after mount, so server and client render the same markup.
+  const prefersReduced = useReducedMotion();
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(!!prefersReduced), [prefersReduced]);
   const [tapMood, setTapMood] = useState<PamukMood | null>(null);
   const [jump, setJump] = useState(0);
   const [hearts, setHearts] = useState<{ k: number; x: number; c: string }[]>([]);
@@ -144,157 +315,89 @@ export function Pamuk({
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <defs>
-        <clipPath id={`head-${id}`}>
-          <ellipse cx="60" cy="52" rx="33" ry="29" />
-        </clipPath>
-      </defs>
-
-      {/* tail with auburn rings */}
-      <g className={clsx("origin-[88px_104px]", loop && (shown === "cheer" || shown === "wave" ? "animate-[tail_1.2s_ease-in-out_infinite]" : shown === "sad" ? undefined : "animate-[tail_3.2s_ease-in-out_infinite]"))}>
-        <path d="M86 104 C108 102 112 80 100 70" fill="none" stroke={INK} strokeWidth="15" strokeLinecap="round" />
-        <path d="M86 104 C108 102 112 80 100 70" fill="none" stroke={FUR} strokeWidth="10" strokeLinecap="round" />
-        <path d="M86 104 C108 102 112 80 100 70" fill="none" stroke={AUBURN} strokeWidth="10" strokeLinecap="round" strokeDasharray="7 6" />
+      {/* tail: ginger stripes and a cream tip */}
+      <g className={clsx("origin-[86px_106px]", loop && (shown === "cheer" || shown === "wave" ? "animate-[tail_1.2s_ease-in-out_infinite]" : shown === "sad" ? undefined : "animate-[tail_3.2s_ease-in-out_infinite]"))}>
+        <path d="M82 108 C99 109 107.5 100 106.5 89 C106 83.5 104.5 80 101.5 76.5" fill="none" stroke={INK} strokeWidth="13" strokeLinecap="round" />
+        <path d="M82 108 C99 109 107.5 100 106.5 89 C106 83.5 104.5 80 101.5 76.5" fill="none" stroke={ORANGE} strokeWidth="8" strokeLinecap="round" />
+        <path d="M82 108 C99 109 107.5 100 106.5 89" fill="none" stroke={ORANGE_D} strokeWidth="8" strokeDasharray="3.5 7" strokeDashoffset="-6" />
+        <path d="M106 85 C105.5 81.5 104 79 101.5 76.5" fill="none" stroke={CREAM} strokeWidth="8" strokeLinecap="round" />
       </g>
 
       <g className={clsx("origin-[60px_120px]", loop && (shown === "sleep" ? "animate-[breathe_3.6s_ease-in-out_infinite]" : "animate-[breathe_2.8s_ease-in-out_infinite]"))}>
-      {/* body */}
-      <ellipse cx="60" cy="96" rx="30" ry="24" fill={FUR} stroke={INK} strokeWidth="3" />
-      <ellipse cx="60" cy="101" rx="16" ry="13" fill="#f6efe4" />
+        {/* body, cream belly and feet */}
+        <ellipse cx="60" cy="98" rx="27" ry="21" fill={ORANGE} stroke={INK} strokeWidth="3" />
+        <ellipse cx="60" cy="102" rx="15.5" ry="14" fill={CREAM} />
+        <path d="M35.5 96 L41 95.5 M35.5 102.5 L40.5 102.5 M84.5 96 L79 95.5 M84.5 102.5 L79.5 102.5" stroke={ORANGE_D} strokeWidth="2.6" strokeLinecap="round" />
+        <ellipse cx="47" cy="116" rx="9.5" ry="6" fill={CREAM} stroke={INK} strokeWidth="3" />
+        <ellipse cx="73" cy="116" rx="9.5" ry="6" fill={CREAM} stroke={INK} strokeWidth="3" />
+        <path d="M45 118.5 V115.5 M49 118.5 V115.5 M71 118.5 V115.5 M75 118.5 V115.5" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
 
-      {/* arms / paws */}
+        {/* patterned red scarf */}
+        <g strokeLinejoin="round">
+          <path d="M38 80 L34.5 95 L41.5 94.5 L44.5 82.5 Z" fill={RED} stroke={INK} strokeWidth="2.2" />
+          <path d="M35.6 95 L35 98.8 M38.2 94.8 L38.2 98.8 M40.8 94.6 L41.4 98.4" stroke={INK} strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M36 75 Q60 88 84 75 L85 81.5 Q60 95 35 81.5 Z" fill={RED} stroke={INK} strokeWidth="2.2" />
+          <path d="M44 83.5 Q60 91.5 77 83 L63 100.5 Z" fill={RED} stroke={INK} strokeWidth="2.2" />
+          <g fill="none" stroke="#f08a80" strokeWidth="1.1" opacity="0.75">
+            <path d="M54 89 l2.2 -2.2 2.2 2.2 -2.2 2.2 Z" />
+            <path d="M63 88.5 l2.2 -2.2 2.2 2.2 -2.2 2.2 Z" />
+            <path d="M58.5 94 l2 -2 2 2 -2 2 Z" />
+            <path d="M42 81.5 l2 -2 2 2 -2 2 Z M76 81 l2 -2 2 2 -2 2 Z" />
+          </g>
+        </g>
+      </g>
+
+      {/* arms (and the little red book) for each mood */}
       {shown === "cheer" ? (
         <>
-          <path d="M36 88 C26 78 24 66 28 58" fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" />
-          <path d="M36 88 C26 78 24 66 28 58" fill="none" stroke={FUR} strokeWidth="6" strokeLinecap="round" />
-          <path d="M84 88 C94 78 96 66 92 58" fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" />
-          <path d="M84 88 C94 78 96 66 92 58" fill="none" stroke={FUR} strokeWidth="6" strokeLinecap="round" />
-        </>
-      ) : shown === "wave" ? (
-        <>
-          <g className="origin-[86px_90px] animate-[wave_1s_ease-in-out_infinite]">
-            <path d="M84 90 C96 84 100 72 98 62" fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" />
-            <path d="M84 90 C96 84 100 72 98 62" fill="none" stroke={FUR} strokeWidth="6" strokeLinecap="round" />
-          </g>
-          <ellipse cx="46" cy="115" rx="9" ry="6" fill={FUR} stroke={INK} strokeWidth="3" />
-        </>
-      ) : shown === "think" ? (
-        <>
-          <path d="M42 100 C48 88 54 80 58 76" fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" />
-          <path d="M42 100 C48 88 54 80 58 76" fill="none" stroke={FUR} strokeWidth="6" strokeLinecap="round" />
-          <ellipse cx="74" cy="115" rx="9" ry="6" fill={FUR} stroke={INK} strokeWidth="3" />
+          <Arm d="M40 88 C29 85 21 77 19 68" />
+          <Paw x={18} y={65} beans />
+          <Arm d="M80 88 C91 85 99 77 101 68" />
+          <Paw x={102} y={65} beans />
         </>
       ) : (
         <>
-          <ellipse cx="46" cy="115" rx="9" ry="6" fill={FUR} stroke={INK} strokeWidth="3" />
-          <ellipse cx="74" cy="115" rx="9" ry="6" fill={FUR} stroke={INK} strokeWidth="3" />
+          {shown === "wave" ? (
+            <g className={clsx("origin-[40px_90px]", loop && "animate-[wave_1s_ease-in-out_infinite]")}>
+              <Arm d="M40 90 C31 88 24 83 20 76" />
+              <Paw x={18.5} y={72.5} beans rx={6.5} ry={7} />
+            </g>
+          ) : shown === "think" ? (
+            <>
+              <Arm d="M40 91 C40 85.5 43.5 81.5 48.5 80" />
+              <Paw x={50} y={79} />
+            </>
+          ) : (
+            <>
+              <Arm d="M40 89 C37 94 38 99.5 42 103.5" />
+              <Paw x={43} y={104.5} rx={5.5} ry={4.8} />
+            </>
+          )}
+          <Arm d="M84.5 88.5 C86 94 84.5 99 80.5 102" />
+          <Book />
+          <Paw x={80} y={102.5} rx={5.4} ry={4.6} />
         </>
       )}
-
-      {/* collar with a nazar bead */}
-      <path d="M38 75 Q60 86 82 75" fill="none" stroke="#d6323e" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="60" cy="82" r="6.5" fill="#1d4fb8" stroke={INK} strokeWidth="1.6" />
-      <circle cx="60" cy="82" r="4.2" fill="#ffffff" />
-      <circle cx="60" cy="82" r="2.8" fill="#4fb6e8" />
-      <circle cx="60" cy="82" r="1.4" fill="#10204a" />
-
-      </g>
 
       <motion.g
         style={{ originX: "60px", originY: "80px" }}
         animate={!loop ? undefined : shown === "think" ? { rotate: [0, 7, 5, 7] } : shown === "sad" ? { rotate: [0, -5, 5, -3, 0], y: 2 } : shown === "sleep" ? { y: [1, 2.5, 1] } : { rotate: 0, y: 0 }}
         transition={shown === "think" ? { duration: 2.4, repeat: Infinity, repeatType: "mirror" } : shown === "sleep" ? { duration: 3.6, repeat: Infinity } : { duration: 0.6 }}
       >
-      {/* ears */}
-      <g transform={shown === "sad" ? "rotate(-14 38 34)" : undefined}>
-        <g className={clsx("origin-[36px_38px]", loop && shown !== "sad" && shown !== "sleep" && "animate-[ear_5.3s_ease-in-out_infinite]")}>
-        <path d="M30 40 L28 12 L52 28 Z" fill={AUBURN} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-        <path d="M33 34 L32 19 L45 28 Z" fill={PINK} />
-        </g>
-      </g>
-      <g transform={shown === "sad" ? "rotate(14 82 34)" : undefined}>
-        <g className={clsx("origin-[84px_38px]", loop && shown !== "sad" && shown !== "sleep" && "animate-[ear_7.1s_ease-in-out_1.7s_infinite]")}>
-        <path d="M90 40 L92 12 L68 28 Z" fill={AUBURN} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-        <path d="M87 34 L88 19 L75 28 Z" fill={PINK} />
-        </g>
-      </g>
-
-      {/* head */}
-      <ellipse cx="60" cy="52" rx="33" ry="29" fill={FUR} />
-      <g clipPath={`url(#head-${id})`}>
-        {/* the Van cat's split auburn cap, with a white blaze down the middle */}
-        <path d="M20 20 H56 C54 30 52 36 46 40 C36 42 28 40 20 36 Z" fill={AUBURN} />
-        <path d="M100 20 H64 C66 30 68 36 74 40 C84 42 92 40 100 36 Z" fill={AUBURN} />
-      </g>
-      <ellipse cx="60" cy="52" rx="33" ry="29" fill="none" stroke={INK} strokeWidth="3" />
-
-      {/* eyes: one blue, one amber */}
-      {closedEyes ? (
-        shown === "sleep" ? (
-          <>
-            <path d="M40 54 Q47 59 54 54" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-            <path d="M66 54 Q73 59 80 54" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-          </>
-        ) : (
-          <>
-            <path d="M40 55 Q47 46 54 55" fill="none" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
-            <path d="M66 55 Q73 46 80 55" fill="none" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
-          </>
-        )
-      ) : (
-        <g className={loop && (shown === "happy" || shown === "wave" || shown === "think") ? "origin-[60px_52px] animate-blink" : undefined}>
-          <ellipse cx="47" cy={shown === "think" ? 50 : 52} rx="7.5" ry={shown === "sad" ? 7 : 8.5} fill="#3da5e0" stroke={INK} strokeWidth="2.4" />
-          <ellipse cx="73" cy={shown === "think" ? 50 : 52} rx="7.5" ry={shown === "sad" ? 7 : 8.5} fill="#f2a22c" stroke={INK} strokeWidth="2.4" />
-          <motion.g style={{ x: px, y: py }}>
-          <ellipse cx={shown === "think" ? 49 : 47} cy={shown === "think" ? 48 : 53} rx="3.4" ry="4.8" fill="#1d1830" />
-          <ellipse cx={shown === "think" ? 75 : 73} cy={shown === "think" ? 48 : 53} rx="3.4" ry="4.8" fill="#1d1830" />
-          <circle cx={shown === "think" ? 47.5 : 45.5} cy={shown === "think" ? 46 : 50.5} r="1.7" fill="#fff" />
-          <circle cx={shown === "think" ? 73.5 : 71.5} cy={shown === "think" ? 46 : 50.5} r="1.7" fill="#fff" />
-          </motion.g>
-          {shown === "sad" && (
-            <>
-              <path d="M39 45 Q46 39 53 40" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-              <path d="M81 45 Q74 39 67 40" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-            </>
-          )}
-        </g>
-      )}
-
-      {/* cheeks */}
-      <circle cx="37" cy="63" r="5" fill={PINK} opacity="0.55" />
-      <circle cx="83" cy="63" r="5" fill={PINK} opacity="0.55" />
-
-      {/* nose + mouth */}
-      <path d="M56.5 61 H63.5 L60 65 Z" fill="#e8798c" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
-      {shown === "sad" ? (
-        <path d="M53 72 Q60 67 67 72" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-      ) : shown === "cheer" ? (
-        <path d="M52 67 Q60 80 68 67 Z" fill="#c2405a" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
-      ) : shown === "sleep" ? (
-        <circle cx="60" cy="69" r="2.2" fill="none" stroke={INK} strokeWidth="2" />
-      ) : (
-        <path d="M52 67 Q56 71 60 67 Q64 71 68 67" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      )}
-
-      {/* whiskers */}
-      <g stroke={INK} strokeWidth="1.6" strokeLinecap="round" opacity="0.75">
-        <path d="M30 60 L18 58 M30 65 L18 67" />
-        <path d="M90 60 L102 58 M90 65 L102 67" />
-      </g>
-
+        <Head shown={shown} clip={`head-${id}`} loop={loop} pupils={{ x: px, y: py }} />
       </motion.g>
 
       {shown === "think" && (
         <g fill="#9aa3bd" className={loop ? "animate-pulse" : undefined}>
-          <circle cx="100" cy="30" r="3" />
-          <circle cx="107" cy="20" r="4.2" />
-          <circle cx="112" cy="8" r="5.4" />
+          <circle cx="101" cy="34" r="3" />
+          <circle cx="107" cy="24" r="4.2" />
+          <circle cx="112" cy="12" r="5.4" />
         </g>
       )}
       {shown === "sleep" && (
         <motion.text
-          x="92"
-          y="22"
+          x="98"
+          y="34"
           fontSize="16"
           fontWeight="900"
           fill="#7d8bb5"
@@ -307,8 +410,8 @@ export function Pamuk({
       )}
       {shown === "cheer" && (
         <g fill="#f0a818" className={loop ? "origin-center animate-[twinkle_1.1s_ease-in-out_infinite] [transform-box:fill-box]" : undefined}>
-          <path d="M14 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" />
-          <path d="M104 36 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" />
+          <path d="M8 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" />
+          <path d="M108 34 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" />
         </g>
       )}
     </svg>
