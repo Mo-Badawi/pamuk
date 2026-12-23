@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Turkish Academy: each learner's progress is one document, learners/{uid}.
+// Sarman: each learner's progress is one document, learners/{uid}.
 // A signed-in user can read, write and delete only their own document.
 // Everything else is closed.
 service cloud.firestore {

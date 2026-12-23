@@ -90,7 +90,9 @@ const isIOS = () => typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test
  */
 export function googleSignInMode(): "popup" | "redirect" | "unavailable" {
   if (!isInstalledApp()) return "popup";
-  return isIOS() ? "unavailable" : "redirect";
+  // With the helper on the app's own site (cloud-config.ts) iOS allows it: redirect works there too.
+  const ownHelper = FIREBASE_CONFIG.authDomain === window.location.hostname;
+  return isIOS() && !ownHelper ? "unavailable" : "redirect";
 }
 
 export async function cloudSignUp(name: string, email: string, password: string): Promise<SignUpResult> {

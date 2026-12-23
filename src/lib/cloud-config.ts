@@ -11,13 +11,24 @@
  * NEXT_PUBLIC_FIREBASE_EMULATOR="127.0.0.1" points the app at the local
  * Firebase emulators instead of the real project (used by the cloud tests).
  */
+/**
+ * Google sign-in helper on the app's own site. iPhone home-screen apps block
+ * the helper when it lives on another site (sarman-app.firebaseapp.com),
+ * so on the live site it is served from the root of mo-badawi.github.io (the
+ * "mo-badawi.github.io" repository, files under /__/auth/ and /__/firebase/).
+ * Turn on only once those files are online.
+ */
+const OWN_AUTH_HELPER = { host: "mo-badawi.github.io", live: false };
+const authDomain =
+  OWN_AUTH_HELPER.live && typeof window !== "undefined" && window.location.hostname === OWN_AUTH_HELPER.host ? OWN_AUTH_HELPER.host : "sarman-app.firebaseapp.com";
+
 export const FIREBASE_CONFIG = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "AIzaSyA9V0MB88lZ87rAEaz6_YQ_p2vA5_pAgLg",
-  authDomain: "turkish-academy.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "turkish-academy",
-  storageBucket: "turkish-academy.firebasestorage.app",
-  messagingSenderId: "945341552565",
-  appId: "1:945341552565:web:11360081408e709794abfc",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "AIzaSyCzup23jLums-9DrTocNF4m0R9KrZia3ms",
+  authDomain,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "sarman-app",
+  storageBucket: "sarman-app.firebasestorage.app",
+  messagingSenderId: "272650199324",
+  appId: "1:272650199324:web:915c2632a7386ffb715ad9",
 };
 
 export const FIREBASE_EMULATOR: string = process.env.NEXT_PUBLIC_FIREBASE_EMULATOR ?? "";
