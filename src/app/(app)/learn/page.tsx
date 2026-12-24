@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Scene } from "@/components/illustrations/Scenes";
 import { TreasureChest } from "@/components/learn/TreasureChest";
 import { TreasureMap } from "@/components/learn/TreasureMap";
+import { LootChips } from "@/components/ui/TreasureBag";
 import { chestOpened, freshChests, stopLoot, type Loot } from "@/lib/treasure";
 import { useState } from "react";
 import { Sarman } from "@/components/ui/Sarman";
@@ -61,6 +62,7 @@ function Node({
   loot?: Loot;
   onOpened?: () => void;
 }) {
+  const { t } = useT();
   const chest = (
     <span data-stop={state} className="block">
       <TreasureChest
@@ -85,6 +87,11 @@ function Node({
         </span>
       )}
       {chest}
+      {state === "completed" && loot && (
+        <span className="rounded-full bg-[rgb(var(--map-paper)/0.9)] px-2 py-0.5 text-[rgb(var(--ink))] shadow-[0_0_0_1.5px_rgb(var(--map-ink)/0.25)]" aria-label={t("treasure.earnedHere")}>
+          <LootChips loot={loot} size={16} />
+        </span>
+      )}
       <span className={clsx("max-w-44 rounded-lg bg-[rgb(var(--map-paper)/0.85)] px-2 py-0.5 text-sm font-extrabold leading-tight", state === "locked" && "text-muted")}>{title}</span>
       {sub}
     </span>
@@ -120,7 +127,7 @@ export default function LearnPage() {
   const [fresh] = useState(() => freshChests());
   const firstFresh = [...LESSONS.map((l) => l.id), ...UNITS.flatMap((u) => [u.checkpoint]), ...LEVELS.map(finalId)].find((id) => fresh.has(id));
   const chest = (id: string, done: boolean) =>
-    done && id === firstFresh ? { opening: true, loot: stopLoot(user, id), onOpened: () => fresh.forEach((f) => chestOpened(f)) } : {};
+    !done ? {} : id === firstFresh ? { opening: true, loot: stopLoot(user, id), onOpened: () => fresh.forEach((f) => chestOpened(f)) } : { loot: stopLoot(user, id) };
 
   return (
     <div>

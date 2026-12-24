@@ -15,7 +15,7 @@ import { useT } from "@/i18n";
 import { checkpointUnlocked, lessonUnlocked, LEVELS, levelUnlocked, unitUnlocked } from "@/lib/progress";
 import { useStore, useUser } from "@/lib/store";
 import { LootFound } from "@/components/ui/TreasureBag";
-import { lootGained, markFreshChest, treasureOf, type Loot } from "@/lib/treasure";
+import { lootGained, markFreshChest, stopLoot, treasureOf, type Loot } from "@/lib/treasure";
 
 /** Minimum first-try accuracy needed to complete a lesson. */
 const LESSON_PASS = 0.6;
@@ -111,7 +111,7 @@ export default function LessonPage() {
           </motion.div>
 
           <ResultStats score={result.score} xp={result.xp} seconds={result.r.seconds} passed={result.passed} />
-          <LootFound loot={result.loot} />
+          {result.passed && <LootFound loot={result.loot} stop={stopLoot(user, lesson.id)} total={treasureOf(user)} />}
 
           {!result.passed && <p className="rounded-2xl bg-gold-soft p-4 text-sm text-ink">{t("lesson.notPassedHint", { pct: Math.round(LESSON_PASS * 100) })}</p>}
           {result.passed && !nextInUnit && <p className="rounded-2xl bg-good-soft p-4 text-center font-semibold text-good">✅ {t("lesson.unitDone")}</p>}

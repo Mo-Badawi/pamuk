@@ -246,6 +246,7 @@ export const tr: Dict = {
     deleteFailed: "Hesap silinemedi. Bağlantını kontrol edip tekrar dene.", deleted: "Hesabın silindi.",
   },
   treasure: {
+    already: "Zaten çantanda", alreadyHint: "Daha çok simit için en iyi puanını geç.", yourBag: "Şimdiye kadar çantan", earnedHere: "Burada kazanılan hazine",
     title: "Hazine çantası", found: "Hazine buldun!", simit: "Simit",
     empty: "Çantanı simit ve çayla doldurmak için dersleri bitir.",
     how: "Her ders simit kazandırır (puan yükseldikçe daha çok), kusursuz ders bir bardak çay, her 3 kusursuz ders de koca bir çay takımı getirir. Ara sınavlar lokum (%90 ve üstünde bir kutu lokum), her seviyenin bitirme sınavı Türk kahvesi, baklava ve nazar boncuğu (%90 ve üstünde bir de Türk halısı) getirir.",

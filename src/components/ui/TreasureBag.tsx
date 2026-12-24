@@ -32,33 +32,63 @@ export function TreasureBag({ loot, className }: { loot: Loot; className?: strin
   );
 }
 
-/** "Treasure found!" strip on the results screens, items popping in one by one. */
-export function LootFound({ loot }: { loot: Loot }) {
+/** Tiny row of icons with counts (map stops, bag totals). */
+export function LootChips({ loot, size = 18, className }: { loot: Loot; size?: number; className?: string }) {
+  const { num, loc } = useT();
+  const kinds = TREASURE_KINDS.filter((k) => loot[k]);
+  if (!kinds.length) return null;
+  return (
+    <span className={clsx("inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1", className)}>
+      {kinds.map((k) => (
+        <span key={k} className="inline-flex items-center gap-0.5 text-xs font-extrabold" title={loc(TREASURE_NAMES[k].name)}>
+          <TreasureIcon kind={k} size={size} />
+          <span>×{num(loot[k])}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Results-screen box after a passed lesson or exam: what was found (popping in one by one),
+ * or, on a replay that found nothing new, what this chest holds; then the whole bag so far.
+ */
+export function LootFound({ loot, stop, total }: { loot: Loot; stop?: Loot; total?: Loot }) {
   const { t, num } = useT();
-  if (!lootCount(loot)) return null;
+  const fresh = lootCount(loot) > 0;
+  const show = fresh ? loot : stop;
+  if (!show || !lootCount(show)) return null;
   let i = 0;
   return (
-    <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="tile3d rounded-3xl border-2 border-gold/60 bg-gold-soft p-4 text-center [--edge:var(--gold-deep)]">
-      <p className="text-xs font-extrabold uppercase tracking-wide text-gold-ink">{t("treasure.found")}</p>
+    <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="tile3d rounded-3xl border-2 border-gold/60 bg-gold-soft p-4 text-center [--edge:var(--gold-deep)]" data-testid="loot">
+      <p className="text-xs font-extrabold uppercase tracking-wide text-gold-ink">{fresh ? t("treasure.found") : t("treasure.already")}</p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-        {TREASURE_KINDS.filter((k) => loot[k]).map((k) => {
-          const n = loot[k];
+        {TREASURE_KINDS.filter((k) => show[k]).map((k) => {
+          const n = show[k];
           return (
-            <span key={k} className="flex items-center gap-1">
+            <span key={k} className={clsx("flex items-center gap-1", !fresh && "opacity-80")}>
               <span className="flex -space-x-3 rtl:space-x-reverse">
                 {Array.from({ length: Math.min(n, 5) }, (_, j) => (
-                  <motion.span key={j} initial={{ scale: 0, rotate: -40, y: -18 }} animate={{ scale: 1, rotate: 0, y: 0 }} transition={{ type: "spring", stiffness: 380, damping: 14, delay: 0.7 + 0.12 * i++ }}>
+                  <motion.span key={j} initial={fresh ? { scale: 0, rotate: -40, y: -18 } : false} animate={{ scale: 1, rotate: 0, y: 0 }} transition={{ type: "spring", stiffness: 380, damping: 14, delay: 0.7 + 0.12 * i++ }}>
                     <TreasureIcon kind={k} size={36} className="drop-shadow" />
                   </motion.span>
                 ))}
               </span>
               <span lang="tr" className="text-sm font-extrabold text-gold-ink">
-                +{num(n)} {TREASURE_NAMES[k].tr}
+                {fresh ? "+" : ""}
+                {num(n)} {TREASURE_NAMES[k].tr}
               </span>
             </span>
           );
         })}
       </div>
+      {!fresh && <p className="mt-2 text-xs text-gold-ink">{t("treasure.alreadyHint")}</p>}
+      {total && lootCount(total) > 0 && (
+        <div className="mt-3 border-t border-gold/40 pt-3 text-gold-ink">
+          <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wide">{t("treasure.yourBag")}</p>
+          <LootChips loot={total} size={20} />
+        </div>
+      )}
     </motion.div>
   );
 }

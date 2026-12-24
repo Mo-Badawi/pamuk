@@ -19,7 +19,7 @@ import { checkpointUnlocked, finalUnlocked, LEVELS, lessonUnlocked, levelUnlocke
 import type { UserData } from "@/lib/model";
 import { useStore, useUser } from "@/lib/store";
 import { LootFound } from "@/components/ui/TreasureBag";
-import { emptyLoot, lootGained, markFreshChest, treasureOf, type Loot } from "@/lib/treasure";
+import { emptyLoot, lootGained, markFreshChest, stopLoot, treasureOf, type Loot } from "@/lib/treasure";
 
 const XP: Record<Test["kind"], number> = { placement: 10, checkpoint: 50, final: 150, vocabulary: 30, listening: 30, reading: 30, grammar: 30 };
 const PLACEMENT_UNIT_PASS = 0.75;
@@ -162,7 +162,7 @@ export default function ExamPage() {
           </motion.div>
 
           <ResultStats score={score} xp={outcome.xp} seconds={r.seconds} passed={passed} />
-          <LootFound loot={outcome.loot} />
+          {passed && user && test && <LootFound loot={outcome.loot} stop={stopLoot(user, test.id)} total={treasureOf(user)} />}
 
           {isPlacement && (
             <div className="card p-5">

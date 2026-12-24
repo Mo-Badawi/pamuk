@@ -245,6 +245,7 @@ export const en = {
     deleteFailed: "Couldn’t delete the account. Check your connection and try again.", deleted: "Your account was deleted.",
   },
   treasure: {
+    already: "Already in your bag", alreadyHint: "Beat your best score for more simit.", yourBag: "Your bag so far", earnedHere: "Treasure earned here",
     title: "Treasure bag", found: "Treasure found!", simit: "Simit",
     empty: "Finish lessons to fill your bag with simit and çay.",
     how: "Every lesson gives simit (more for better scores), a perfect lesson adds a glass of çay and every 3 perfect lessons a whole tea set. Checkpoints add lokum (a full lokum box at 90%+), and each level’s final adds Turkish coffee, baklava and a nazar bead (and a Turkish carpet at 90%+).",
